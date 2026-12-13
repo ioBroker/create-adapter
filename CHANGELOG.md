@@ -7,6 +7,8 @@
 -->
 ## __WORK IN PROGRESS__
 
+- IMPORTANT: The adapter creator requires Node.js 22.x or newer to run!
+- (@GermanBluefox) BREAKING: Remove Node.js 20 as a supported version. Generated adapters require Node.js 22 or newer, which js-controller 8, `@iobroker/testing` 6 and vis-2 need · [Migration guide](docs/updates/20261213_remove_nodejs20_support.md)
 - (@GermanBluefox) List the global typings (`node`, `mocha`) in the generated `tsconfig.json`, because current `@tsconfig/node*` versions only include the Node.js typings · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
 - (@GermanBluefox) Generated adapters use `@iobroker/testing` 6.3.4 or newer, which is required for the integration tests with js-controller 8 · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
 - (@GermanBluefox) VIS widgets that are the main adapter functionality depend on `vis-2` instead of `vis` · [Migration guide](docs/updates/20261213_vis2_dependency.md)
