@@ -27,7 +27,7 @@
     "url": "https://github.com/AlCalzone/ioBroker.test-adapter.git"
   },
   "engines": {
-    "node": ">= 20"
+    "node": ">= 22"
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3"
@@ -36,9 +36,9 @@
     "@eslint/js": "^9.39.5",
     "@iobroker/adapter-dev": "^1.5.0",
     "@iobroker/testing": "^6.3.4",
-    "@tsconfig/node20": "^20.1.11",
+    "@tsconfig/node22": "^22.0.8",
     "@types/iobroker": "npm:@iobroker/types@^8.0.0",
-    "@types/node": "^20.19.43",
+    "@types/node": "^22.20.8",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^9.39.5",
