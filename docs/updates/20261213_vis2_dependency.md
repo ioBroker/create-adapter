@@ -1,7 +1,7 @@
 # VIS widgets depend on vis-2 instead of vis
 
 Adapters whose widget is the main adapter functionality now depend on `vis-2` instead of the old `vis` adapter.
-`vis-2` also displays widgets in the classic `vis` format, like the ones the creator generates.
+`vis-2` also displays widgets in the classic `vis` format, like the ones older versions of the creator generated.
 
 The old `vis` adapter (1.6.0 and newer) requires Node.js 22 or newer. With `"vis"` as a dependency, the integration tests
 of `@iobroker/testing` fail on Node.js 20, because the dependency cannot be installed in the test installation:

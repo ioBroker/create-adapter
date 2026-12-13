@@ -6,7 +6,8 @@ const templateFunction: TemplateFunction = answers => {
 	const useTypeScript = answers.language === "TypeScript";
 	const useESLint = answers.tools?.includes("ESLint");
 	const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
-	const needsBuild = useTypeScript || useReact;
+	const isWidget = answers.features?.includes("vis");
+	const needsBuild = useTypeScript || useReact || isWidget;
 	const sourcemapPaths = [...(useTypeScript ? ["build/"] : []), ...(useReact ? ["admin/build/"] : [])];
 	const useReleaseScript = answers.releaseScript === "yes";
 	const isGitHub = answers.target === "github";
@@ -149,7 +150,7 @@ ${escapeDeploy(
           sentry-token: \${{ secrets.SENTRY_AUTH_TOKEN }}
           sentry-project: "iobroker-${adapterName}"
           sentry-version-prefix: "iobroker.${adapterName}"${
-				needsBuild
+				sourcemapPaths.length
 					? `
           sentry-sourcemap-paths: "${sourcemapPaths.join(" ")}"`
 					: ""

@@ -63,6 +63,17 @@
 		"readme": "https://github.com/AlCalzone/ioBroker.test-widget/blob/main/README.md",
 		"loglevel": "info",
 		"tier": 3,
+		"visWidgets": {
+			"TestWidgetWidgets": {
+				"i18n": "component",
+				"name": "TestWidgetWidgets",
+				"url": "test-widget/customWidgets.js",
+				"bundlerType": "module",
+				"components": [
+					"TestWidgetWidget"
+				]
+			}
+		},
 		"restartAdapters": [
 			"vis-2"
 		],

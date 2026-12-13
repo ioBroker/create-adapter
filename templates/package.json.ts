@@ -119,6 +119,13 @@ const templateFunction: TemplateFunction = async answers => {
 				]
 			: []),
 		...(useDevServerLocal ? ["@iobroker/dev-server"] : []),
+		...(isWidget
+			? [
+					// Build the vis-2 widgets in src-widgets with tasks.ts
+					"@iobroker/build-tools",
+					"tsx",
+				]
+			: []),
 	]
 		.sort()
 		.map(dep => async () => `"${getPackageName(dep)}": "${await fetchPackageReferenceVersion(dep)}"`)
@@ -164,14 +171,8 @@ const templateFunction: TemplateFunction = async answers => {
 				]
 			: []),
 		...(isAdapter && useReact ? ["admin/build/"] : []),
-		...(isWidget
-			? [
-					// Web files in the widgets folder
-					"widgets/**/*.{html,css,png,svg,jpg,js}",
-					// JSON files, but not tsconfig.*.json or .eslintrc.json
-					"widgets/**/!(tsconfig|tsconfig.*|.eslintrc).json",
-				]
-			: []),
+		// The built vis-2 widgets
+		...(isWidget ? ["widgets/"] : []),
 	].sort((a, b) => {
 		// Put directories on top
 		const isDirA = a.includes("/");
@@ -219,8 +220,10 @@ const templateFunction: TemplateFunction = async answers => {
 		if (useTypeScript || useTSWithoutBuild) {
 			npmScripts["test:ts"] = "mocha --config test/mocharc.custom.json src/**/*.test.ts";
 		} else {
+			// src-widgets contains its own node_modules with the tests of some packages
+			const testJsExcludes = isWidget ? "node_modules|test|src-widgets" : "node_modules|test";
 			npmScripts["test:js"] =
-				`mocha --config test/mocharc.custom.json "{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}"`;
+				`mocha --config test/mocharc.custom.json "{!(${testJsExcludes})/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}"`;
 		}
 		npmScripts["test:package"] = "mocha test/package --exit";
 		npmScripts["test:integration"] = "mocha test/integration --exit";
@@ -243,6 +246,14 @@ const templateFunction: TemplateFunction = async answers => {
 	} else if (isWidget) {
 		npmScripts["test:package"] = "mocha test/package --exit";
 		npmScripts.test = "npm run test:package";
+	}
+	if (isWidget) {
+		// Build the vis-2 widgets in src-widgets/ into widgets/
+		npmScripts["build:widgets"] = "tsx tasks.ts";
+		npmScripts.build = npmScripts.build ? `${npmScripts.build} && npm run build:widgets` : "npm run build:widgets";
+		if (useESLint) {
+			npmScripts["lint:widgets"] = "npm --prefix src-widgets run lint";
+		}
 	}
 	npmScripts.translate = "translate-adapter";
 	if (useReleaseScript) {
@@ -291,7 +302,7 @@ const templateFunction: TemplateFunction = async answers => {
 	`
 			: isWidget
 				? `
-		"main": "widgets/${answers.adapterName}.html",
+		"main": "widgets/${answers.adapterName}/customWidgets.js",
 	`
 				: ""
 	}

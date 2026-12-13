@@ -16,3 +16,10 @@ Thumbs.db
 # i18n intermediate files
 admin/i18n/flat.txt
 admin/i18n/*/flat.txt
+
+# vis-2 widgets, built from src-widgets with "npm run build:widgets"
+widgets/
+src-widgets/node_modules/
+src-widgets/build/
+src-widgets/.__mf__temp/
+src-widgets/.mf/

@@ -29,6 +29,14 @@ export = (answers => {
 		exclude = ``;
 	}
 
+	if (answers.features?.includes("vis")) {
+		// The build script of the vis-2 widgets, the widgets themselves have their own tsconfig.json in src-widgets
+		include += `,
+		"tasks.ts"`;
+		exclude += `
+		"src-widgets/**",`;
+	}
+
 	const template = `
 // Root tsconfig to set the settings and power editor support for all TS files
 {

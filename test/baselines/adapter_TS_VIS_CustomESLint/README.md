@@ -58,8 +58,10 @@ When creating state objects, it is important to use the correct role for the sta
 Several npm scripts are predefined for your convenience. You can run them using `npm run <scriptname>`
 | Script name | Description |
 |-------------|-------------|
-| `build` | Compile the TypeScript sources. |
+| `build` | Compile the TypeScript sources and the vis-2 widgets. |
 | `watch` | Compile the TypeScript sources and watch for changes. |
+| `build:widgets` | Compile the vis-2 widgets in `src-widgets` into `widgets`. |
+| `lint:widgets` | Runs `ESLint` for the vis-2 widgets. |
 | `test:ts` | Executes the tests you defined in `*.test.ts` files. |
 | `test:package` | Ensures your `package.json` and `io-package.json` are valid. |
 | `test:integration` | Tests the adapter startup with an actual instance of ioBroker. |
@@ -72,6 +74,16 @@ Several npm scripts are predefined for your convenience. You can run them using 
 The adapter template uses [esbuild](https://esbuild.github.io/) to compile TypeScript and/or React code. You can configure many compilation settings 
 either in `tsconfig.json` or by changing options for the build tasks. These options are described in detail in the
 [`@iobroker/adapter-dev` documentation](https://github.com/ioBroker/adapter-dev#compile-adapter-files).
+
+### Developing the vis-2 widgets
+The widgets are React components in [`src-widgets/src`](src-widgets/src), written in TypeScript. They are bundled with
+[Vite](https://vite.dev/) and module federation, so vis-2 can load them at runtime.
+`npm run build:widgets` installs the dependencies in `src-widgets` (if needed), builds the widgets and copies them to
+`widgets/test-adapter`. The folder `widgets` is published on npm, but not committed to git.
+
+To add a widget, create a new component in `src-widgets/src`, add it to `exposes` in `src-widgets/vite.config.ts` and to
+`components` of `common.visWidgets` in `io-package.json`. The texts of the widgets are translated in `src-widgets/src/i18n`.
+More examples can be found in the [widget set template](https://github.com/ioBroker/ioBroker.vis-2-widgets-react-template).
 
 ### Writing tests
 When done right, testing code is invaluable, because it gives you the 

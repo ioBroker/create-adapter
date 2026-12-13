@@ -264,7 +264,9 @@ export const questionGroups: QuestionGroup[] = [
 				migrate: async ctx =>
 					[
 						(await ctx.directoryExists("admin")) ? "adapter" : null,
-						(await ctx.directoryExists("widgets")) ? "vis" : null,
+						(await ctx.directoryExists("src-widgets")) || (await ctx.directoryExists("widgets"))
+							? "vis"
+							: null,
 					].filter(f => !!f) as string[],
 			}),
 			styledMultiselect({
