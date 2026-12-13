@@ -1,5 +1,6 @@
 import { getIconName } from "../src/lib/core/questions";
 import type { TemplateFunction } from "../src/lib/createAdapter";
+import { getReactAdmin } from "../src/lib/guiProjects";
 import { getFormattedLicense } from "../src/lib/tools";
 
 export = (answers => {
@@ -10,7 +11,8 @@ export = (answers => {
 	const useTypeChecking = useTypeScript || useTSWithoutBuild || answers.tools?.includes("type checking");
 	const useNyc = answers.tools?.includes("code coverage");
 	const useESLint = answers.tools?.includes("ESLint");
-	const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
+	const reactAdmin = getReactAdmin(answers);
+	const useReact = reactAdmin.any;
 	const autoInitGit = answers.gitCommit === "yes";
 	const defaultBranch = answers.defaultBranch || "main";
 	const useReleaseScript = answers.releaseScript === "yes";
@@ -24,16 +26,20 @@ export = (answers => {
 	} else if (useTypeScript && !useReact) {
 		npmScripts.build = "Compile the TypeScript sources.";
 		npmScripts.watch = "Compile the TypeScript sources and watch for changes.";
-	} else if (useReact && !useTypeScript && !useTSWithoutBuild) {
-		npmScripts.build = "Compile the React sources.";
-		npmScripts.watch = "Compile the React sources and watch for changes.";
+	} else if (useReact && !useTypeScript) {
+		npmScripts.build = "Compile the React admin UI.";
 	} else if (useReact && useTypeScript) {
-		npmScripts.build = "Compile the TypeScript and React sources.";
-		npmScripts.watch = "Compile the TypeScript and React sources and watch for changes.";
+		npmScripts.build = "Compile the TypeScript sources and the React admin UI.";
+		npmScripts.watch = "Compile the TypeScript sources and watch for changes.";
 		npmScripts["build:ts"] = "Compile the TypeScript sources.";
 		npmScripts["watch:ts"] = "Compile the TypeScript sources and watch for changes.";
-		npmScripts["build:react"] = "Compile the React sources.";
-		npmScripts["watch:react"] = "Compile the React sources and watch for changes.";
+	}
+	if (useReact) {
+		npmScripts["build:react"] = "Compile the React admin UI in `src-admin` into `admin`.";
+		npmScripts["watch:react"] = "Compile the React admin UI on every change directly into `admin`.";
+		if (useESLint) {
+			npmScripts["lint:react"] = "Runs `ESLint` for the React admin UI.";
+		}
 	}
 
 	if (isWidget) {
@@ -164,11 +170,34 @@ ${Object.entries(npmScripts)
 	.join("\n")}
 
 ${
-	useTypeScript || useReact
+	useTypeScript
 		? `### Configuring the compilation
-The adapter template uses [esbuild](https://esbuild.github.io/) to compile TypeScript and/or React code. You can configure many compilation settings 
+The adapter template uses [esbuild](https://esbuild.github.io/) to compile TypeScript code. You can configure many compilation settings 
 either in \`tsconfig.json\` or by changing options for the build tasks. These options are described in detail in the
 [\`@iobroker/adapter-dev\` documentation](https://github.com/ioBroker/adapter-dev#compile-adapter-files).`
+		: ""
+}
+
+${
+	useReact
+		? `### Developing the admin UI
+The admin UI is a React project in [\`src-admin\`](src-admin), written in ${reactAdmin.typeScript ? "TypeScript" : "JavaScript"}. It uses
+[\`@iobroker/gui-components\`](https://github.com/ioBroker/gui-components) with MUI and is bundled with [Vite](https://vite.dev/).
+\`npm run build:react\` installs the dependencies in \`src-admin\` (if needed), builds the admin UI and copies it to \`admin\`
+(${[...(reactAdmin.settings ? ["`index_m.html`"] : []), ...(reactAdmin.tab ? ["`tab_m.html`"] : [])].join(", ")} and \`assets\`). The built files are published on npm, but not committed to git.
+
+While developing, you can either
+* run \`npm run watch:react\`, which builds the admin UI on every change directly into \`admin\`${
+				useDevServer ? " (the dev-server does this automatically)" : ""
+			}, or
+* run \`npm run start\` in \`src-admin\` and open http://localhost:3000/${reactAdmin.settings ? "index_m" : "tab_m"}.html. This development server uses the admin
+  of a local ioBroker installation on port 8081 and the first instance of the adapter.
+${
+	reactAdmin.settings
+		? `
+The settings of the adapter are defined in \`src-admin/src/components/Settings.${reactAdmin.typeScript ? "tsx" : "jsx"}\`, their texts are translated in \`src-admin/src/i18n\`.`
+		: ""
+}`
 		: ""
 }
 

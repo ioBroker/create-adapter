@@ -1,5 +1,4 @@
 import { translateText, TranslationSkippedError } from "@iobroker/adapter-dev/build/translate";
-import * as prettier from "prettier";
 import type { Answers } from "./core/questions";
 import type { TemplateFunction } from "./createAdapter";
 import { formatJsonString, kebabCaseToUpperCamelCase } from "./tools";
@@ -36,46 +35,6 @@ export function getVisWidgetNames(answers: Pick<Answers, "adapterName">): VisWid
 		federation: `${name}Widgets`,
 		id: `tpl${name}Widget`,
 	};
-}
-
-/**
- * Returns the Prettier options for the widget sources: the options of `@iobroker/eslint-config/prettier.config.mjs`
- * with the indentation and quotes chosen by the user. Keep this in sync with templates/src-widgets/prettier.config.mjs.ts
- *
- * @param answers The answers provided by the user
- */
-export function getVisWidgetPrettierOptions(answers: Pick<Answers, "quotes" | "indentation">): prettier.Options {
-	return {
-		printWidth: 120,
-		semi: true,
-		tabWidth: 4,
-		useTabs: answers.indentation === "Tab",
-		trailingComma: "all",
-		singleQuote: (answers.quotes ?? "single") === "single",
-		singleAttributePerLine: true,
-		endOfLine: "lf",
-		bracketSpacing: true,
-		arrowParens: "avoid",
-		quoteProps: "as-needed",
-	};
-}
-
-/**
- * Formats a source file of the widget set like the linter of the widget set expects it
- *
- * @param sourceText The source code
- * @param answers The answers provided by the user
- * @param extension The file extension, used to choose the parser
- */
-export function formatVisWidgetSource(
-	sourceText: string,
-	answers: Pick<Answers, "quotes" | "indentation">,
-	extension: "ts" | "tsx" | "mjs",
-): Promise<string> {
-	return prettier.format(sourceText, {
-		...getVisWidgetPrettierOptions(answers),
-		filepath: `index.${extension}`,
-	});
 }
 
 /** Translations of the fixed texts of the example widget */

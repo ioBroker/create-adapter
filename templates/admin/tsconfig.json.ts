@@ -6,14 +6,12 @@ export = (answers => {
 	const useTypeChecking = answers.tools && answers.tools.indexOf("type checking") > -1;
 	const useJsonConfig = answers.adminUi === "json";
 	const noConfig = answers.adminUi === "none";
-	if ((!useTypeScript && !useTypeChecking) || useJsonConfig || noConfig) {
+	// Only the HTML pages need this, the React admin UI has its own tsconfig.json in src-admin
+	const hasTab = !!answers.adminFeatures?.includes("tab");
+	const hasHtml = answers.adminUi === "html" || (hasTab && answers.tabReact !== "yes");
+	if ((!useTypeScript && !useTypeChecking) || useJsonConfig || noConfig || !hasHtml) {
 		return;
 	}
 
-	const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
-
-	return readFile(
-		useReact ? (useTypeScript ? "tsconfig_TS-React.raw.json" : "tsconfig_JS-React.raw.json") : "tsconfig.raw.json",
-		__dirname,
-	);
+	return readFile("tsconfig.raw.json", __dirname);
 }) as TemplateFunction;

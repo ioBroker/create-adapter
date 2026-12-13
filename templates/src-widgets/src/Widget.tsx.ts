@@ -1,6 +1,7 @@
 import type { TemplateFunction } from "../../../src/lib/createAdapter";
 import { getIconName } from "../../../src/lib/core/questions";
-import { formatVisWidgetSource, getVisWidgetNames, hasVisWidgets } from "../../../src/lib/visWidgets";
+import { formatGuiSource } from "../../../src/lib/guiProjects";
+import { getVisWidgetNames, hasVisWidgets } from "../../../src/lib/visWidgets";
 
 const templateFunction: TemplateFunction = async answers => {
 	if (!hasVisWidgets(answers)) {
@@ -111,7 +112,7 @@ export default class ${component} extends (window.visRxWidget as typeof VisRxWid
 	}
 }
 `;
-	return formatVisWidgetSource(template, answers, "tsx");
+	return formatGuiSource(template, answers, "tsx");
 };
 templateFunction.customPath = answers => `src-widgets/src/${getVisWidgetNames(answers).component}.tsx`;
 // Formatted with the Prettier options of the widget set

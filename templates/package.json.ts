@@ -4,6 +4,7 @@ import { getDefaultAnswer } from "../src/lib/core/questions";
 import type { TemplateFunction } from "../src/lib/createAdapter";
 import { fetchPackageReferenceVersion, getPackageName } from "../src/lib/packageVersions";
 import { RECOMMENDED_NODE_VERSION_FALLBACK } from "../src/lib/constants";
+import { getReactAdmin } from "../src/lib/guiProjects";
 
 const templateFunction: TemplateFunction = async answers => {
 	// Limit package version downloads to 10 simultaneous connections
@@ -16,9 +17,8 @@ const templateFunction: TemplateFunction = async answers => {
 	const useTSWithoutBuild = answers.language === "TypeScript (without build)";
 	const useTypeChecking =
 		useTypeScript || useTSWithoutBuild || (answers.tools && answers.tools.indexOf("type checking") > -1);
-	const useAdminReact = answers.adminUi === "react";
-	const useTabReact = answers.tabReact === "yes";
-	const useReact = useAdminReact || useTabReact;
+	// The React admin UI is a separate project in src-admin with its own package.json
+	const useReact = getReactAdmin(answers).any;
 	const useESLint = answers.tools && answers.tools.indexOf("ESLint") > -1;
 	const useOfficialESLintConfig = useESLint && answers.eslintConfig === "official";
 	const usePrettier = answers.tools && answers.tools.indexOf("Prettier") > -1;
@@ -71,24 +71,6 @@ const templateFunction: TemplateFunction = async answers => {
 					"ts-node",
 				]
 			: []),
-		...(useReact
-			? [
-					// React
-					"react@17",
-					"react-dom@17",
-					// ioBroker react framework
-					"@iobroker/adapter-react@2.0.22",
-					// UI library
-					"@material-ui/core",
-				]
-			: []),
-		...(useTypeChecking && useReact
-			? [
-					// React's type definitions
-					"@types/react@17",
-					"@types/react-dom@17",
-				]
-			: []),
 		...(useOfficialESLintConfig
 			? [
 					// Use the official ioBroker ESLint config
@@ -105,7 +87,6 @@ const templateFunction: TemplateFunction = async answers => {
 		...(useESLint && !useOfficialESLintConfig && useTypeScript
 			? ["@typescript-eslint/eslint-plugin@^8", "@typescript-eslint/parser@^8"]
 			: []),
-		...(useESLint && !useOfficialESLintConfig && useReact ? ["eslint-plugin-react"] : []),
 		...(useESLint && !useOfficialESLintConfig && usePrettier
 			? ["eslint-config-prettier", "eslint-plugin-prettier", "prettier"]
 			: []),
@@ -119,9 +100,9 @@ const templateFunction: TemplateFunction = async answers => {
 				]
 			: []),
 		...(useDevServerLocal ? ["@iobroker/dev-server"] : []),
-		...(isWidget
+		...(isWidget || useReact
 			? [
-					// Build the vis-2 widgets in src-widgets with tasks.ts
+					// Build the React projects (src-admin, src-widgets) with tasks.ts
 					"@iobroker/build-tools",
 					"tsx",
 				]
@@ -170,7 +151,8 @@ const templateFunction: TemplateFunction = async answers => {
 					"admin{,/!(src)/**}/!(tsconfig|tsconfig.*|.eslintrc).{json,json5}",
 				]
 			: []),
-		...(isAdapter && useReact ? ["admin/build/"] : []),
+		// The built admin UI
+		...(useReact ? ["admin/assets/"] : []),
 		// The built vis-2 widgets
 		...(isWidget ? ["widgets/"] : []),
 	].sort((a, b) => {
@@ -188,40 +170,28 @@ const templateFunction: TemplateFunction = async answers => {
 
 	const npmScripts: Record<string, string> = {};
 	if (isAdapter) {
-		if (useTSWithoutBuild && !useReact) {
+		if (useTSWithoutBuild) {
 			// TS-only mode: no build, just type checking
 			npmScripts.check = "tsc --noEmit";
-		} else if (useTypeScript && !useReact) {
+		} else if (useTypeScript) {
 			npmScripts.prebuild = `rimraf build`;
 			npmScripts.build = "build-adapter ts";
 			npmScripts.watch = "build-adapter ts --watch";
 			npmScripts["prebuild:ts"] = `rimraf build`;
 			npmScripts["build:ts"] = "build-adapter ts";
 			npmScripts["watch:ts"] = "build-adapter ts --watch";
-		} else if (useReact && !useTypeScript && !useTSWithoutBuild) {
-			npmScripts.prebuild = `rimraf admin/build`;
-			npmScripts.build = "build-adapter react";
-			npmScripts.watch = "build-adapter react --watch";
-			npmScripts["prebuild:react"] = `rimraf admin/build`;
-			npmScripts["build:react"] = "build-adapter react";
-			npmScripts["watch:react"] = "build-adapter react --watch";
-		} else if (useReact && useTypeScript) {
-			npmScripts.prebuild = `rimraf build admin/build`;
-			npmScripts.build = "build-adapter all";
-			npmScripts.watch = "build-adapter all --watch";
-			npmScripts["prebuild:ts"] = `rimraf build`;
-			npmScripts["build:ts"] = "build-adapter ts";
-			npmScripts["watch:ts"] = "build-adapter ts --watch";
-			npmScripts["prebuild:react"] = `rimraf admin/build`;
-			npmScripts["build:react"] = "build-adapter react";
-			npmScripts["watch:react"] = "build-adapter react --watch";
 		}
 
 		if (useTypeScript || useTSWithoutBuild) {
 			npmScripts["test:ts"] = "mocha --config test/mocharc.custom.json src/**/*.test.ts";
 		} else {
-			// src-widgets contains its own node_modules with the tests of some packages
-			const testJsExcludes = isWidget ? "node_modules|test|src-widgets" : "node_modules|test";
+			// src-admin and src-widgets contain their own node_modules with the tests of some packages
+			const testJsExcludes = [
+				"node_modules",
+				"test",
+				...(useReact ? ["src-admin"] : []),
+				...(isWidget ? ["src-widgets"] : []),
+			].join("|");
 			npmScripts["test:js"] =
 				`mocha --config test/mocharc.custom.json "{!(${testJsExcludes})/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}"`;
 		}
@@ -230,11 +200,8 @@ const templateFunction: TemplateFunction = async answers => {
 		npmScripts.test = `${useTypeScript || useTSWithoutBuild ? "npm run test:ts" : "npm run test:js"} && npm run test:package`;
 
 		if (useTypeChecking && !useTSWithoutBuild) {
-			if (useReact) {
-				npmScripts.check = `tsc --noEmit${useTypeScript ? " && tsc --noEmit -p admin/tsconfig.json" : " -p tsconfig.check.json"}`;
-			} else {
-				npmScripts.check = `tsc --noEmit${useTypeScript ? "" : " -p tsconfig.check.json"}`;
-			}
+			// The admin UI in src-admin is checked by its own build
+			npmScripts.check = `tsc --noEmit${useTypeScript ? "" : " -p tsconfig.check.json"}`;
 		}
 		if (useNyc && (useTypeScript || useTSWithoutBuild)) {
 			npmScripts.coverage = "nyc npm run test:ts";
@@ -247,9 +214,19 @@ const templateFunction: TemplateFunction = async answers => {
 		npmScripts["test:package"] = "mocha test/package --exit";
 		npmScripts.test = "npm run test:package";
 	}
+	if (useReact) {
+		// Build the admin UI in src-admin/ into admin/
+		npmScripts["build:react"] = "tsx tasks.ts --react";
+		// Build the admin UI on every change directly into admin/, e.g. for the dev-server
+		npmScripts["watch:react"] = "npm --prefix src-admin run watch";
+		npmScripts.build = npmScripts.build ? `${npmScripts.build} && npm run build:react` : "npm run build:react";
+		if (useESLint) {
+			npmScripts["lint:react"] = "npm --prefix src-admin run lint";
+		}
+	}
 	if (isWidget) {
 		// Build the vis-2 widgets in src-widgets/ into widgets/
-		npmScripts["build:widgets"] = "tsx tasks.ts";
+		npmScripts["build:widgets"] = "tsx tasks.ts --widgets";
 		npmScripts.build = npmScripts.build ? `${npmScripts.build} && npm run build:widgets` : "npm run build:widgets";
 		if (useESLint) {
 			npmScripts["lint:widgets"] = "npm --prefix src-widgets run lint";

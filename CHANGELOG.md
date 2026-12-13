@@ -13,6 +13,7 @@
 - (@GermanBluefox) Generated adapters use `@iobroker/testing` 6.3.4 or newer, which is required for the integration tests with js-controller 8 · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
 - (@GermanBluefox) VIS widgets that are the main adapter functionality depend on `vis-2` instead of `vis` · [Migration guide](docs/updates/20261213_vis2_dependency.md)
 - (@GermanBluefox) VIS widgets are generated as vis-2 widget set with React and TypeScript in `src-widgets`, replacing the old EJS/jQuery widgets · [Migration guide](docs/updates/20261213_vis2_react_widgets.md)
+- (@GermanBluefox) BREAKING: The React admin UI (settings page and tab) is generated in `src-admin` with React 19, MUI 9 and `@iobroker/gui-components`, bundled with Vite, replacing React 17, Material-UI 4 and `@iobroker/adapter-react` · [Migration guide](docs/updates/20261214_react_admin_gui_components.md)
 - (@GermanBluefox) Update the dependencies of the adapter creator
 
 ## 3.1.5 (2026-05-04)

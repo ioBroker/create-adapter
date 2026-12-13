@@ -5,12 +5,10 @@ import { getTranslatedSettings } from "../../src/lib/translation";
 export = (async answers => {
 	const hasTab = answers.adminFeatures && answers.adminFeatures.indexOf("tab") > -1;
 	const useAdminHtml = answers.adminUi === "html";
-	const useAdminReact = answers.adminUi === "react";
 	const useTabReact = hasTab && answers.tabReact === "yes";
-	const useReact = useAdminReact || useTabReact;
 
-	// Only do the adapter-specific things when not using React
-	const isAdapter = !useReact && answers.features.indexOf("adapter") > -1;
+	// The settings are only translated here for the HTML settings page, the React admin UI has its own translations in src-admin/src/i18n
+	const isAdapter = useAdminHtml && answers.features.indexOf("adapter") > -1;
 	const jsonI18n = answers.i18n === "JSON";
 
 	// The vis-2 widgets have their own translations in src-widgets/src/i18n

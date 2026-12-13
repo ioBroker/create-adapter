@@ -3,20 +3,17 @@ import type { TemplateFunction } from "../../src/lib/createAdapter";
 
 export = (answers => {
 	const supportTab = answers.adminFeatures && answers.adminFeatures.indexOf("tab") > -1;
-	if (!supportTab) {
+	// The React tab is built from src-admin
+	const useReact = answers.tabReact === "yes";
+	if (!supportTab || useReact) {
 		return;
 	}
-
-	const useReact = answers.tabReact === "yes";
 
 	const template = `
 <html>
 
 <head>
-${
-	useReact
-		? `	<script type="text/javascript" src="../../socket.io/socket.io.js"></script>`
-		: `	<link rel="stylesheet" type="text/css" href="../../lib/css/materialize.css">
+	<link rel="stylesheet" type="text/css" href="../../lib/css/materialize.css">
 	<link rel="stylesheet" type="text/css" href="../../css/adapter.css" />
 
 	<script type="text/javascript" src="../../lib/js/jquery-3.2.1.min.js"></script>
@@ -32,22 +29,12 @@ ${
 		.m span{
 			font-size: 0.9em;
 		}
-	</style>`
-}
+	</style>
 </head>
 
 <body>
 
-${
-	useReact
-		? `
-	<!-- this is where the React components are loaded into -->
-	<div class="m adapter-container" id="root"></div>
 
-	<!-- load compiled React scripts -->
-	<script type="text/javascript" src="build/tab.js"></script>
-`
-		: `
 	<div class="m adapter-container">
 		<div class="row">
 			<!-- Forms are the standard way to receive user inputted data.
@@ -99,8 +86,7 @@ ${
 			</div>
 		</div>
 	</div>
-`
-}
+
 </body>
 
 </html>

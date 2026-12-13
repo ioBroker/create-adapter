@@ -1,5 +1,6 @@
 import type { TemplateFunction } from "../../src/lib/createAdapter";
-import { formatVisWidgetSource, getVisWidgetNames, hasVisWidgets } from "../../src/lib/visWidgets";
+import { formatGuiSource } from "../../src/lib/guiProjects";
+import { getVisWidgetNames, hasVisWidgets } from "../../src/lib/visWidgets";
 
 const templateFunction: TemplateFunction = async answers => {
 	if (!hasVisWidgets(answers)) {
@@ -66,7 +67,7 @@ export default defineConfig({
 	},
 });
 `;
-	return formatVisWidgetSource(template, answers, "ts");
+	return formatGuiSource(template, answers, "ts");
 };
 // Formatted with the Prettier options of the widget set
 templateFunction.noReformat = true;

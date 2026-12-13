@@ -12,6 +12,7 @@ import { questionGroups, testCondition } from "./lib/core/questions";
 import type { File } from "./lib/createAdapter";
 import { createFiles, writeFiles } from "./lib/createAdapter";
 import { LocalMigrationContext } from "./lib/localMigrationContext";
+import { getReactAdmin } from "./lib/guiProjects";
 import { fetchPackageVersion } from "./lib/packageVersions";
 import { error, executeCommand, executeNpmCommand, getOwnVersion, isWindows } from "./lib/tools";
 
@@ -408,7 +409,9 @@ if (process.env.TEST_STARTUP) {
 
 	if (installDependencies) {
 		maxSteps++;
-		needsBuildStep = answers.language === "TypeScript" || answers.adminUi === "react" || answers.tabReact === "yes";
+		// TypeScript adapters, the React admin UI and vis-2 widgets are built after the installation
+		needsBuildStep =
+			answers.language === "TypeScript" || getReactAdmin(answers).any || !!answers.features?.includes("vis");
 		if (needsBuildStep) {
 			maxSteps++;
 		}

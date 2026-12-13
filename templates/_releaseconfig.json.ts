@@ -1,4 +1,5 @@
 import type { TemplateFunction } from "../src/lib/createAdapter";
+import { getReactAdmin } from "../src/lib/guiProjects";
 
 const templateFunction: TemplateFunction = answers => {
 	const useReleaseScript = answers.releaseScript === "yes";
@@ -7,9 +8,7 @@ const templateFunction: TemplateFunction = answers => {
 	}
 
 	const useTypeScript = answers.language === "TypeScript";
-	const useAdminReact = answers.adminUi === "react";
-	const useTabReact = answers.tabReact === "yes";
-	const useReact = useAdminReact || useTabReact;
+	const useReact = getReactAdmin(answers).any;
 
 	const template: Record<string, any> = {
 		plugins: ["iobroker", "license", "manual-review"],

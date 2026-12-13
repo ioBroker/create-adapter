@@ -561,7 +561,11 @@ describe("adapter creation =>", () => {
 					adminUi: "react",
 					tabReact: "yes",
 				};
-				await expectSuccess("tabReact_adminReact_TS", answers, file => file.name.startsWith("admin/"));
+				await expectSuccess(
+					"tabReact_adminReact_TS",
+					answers,
+					file => file.name.startsWith("admin/") || file.name.startsWith("src-admin/") || file.name === "tasks.ts",
+				);
 			});
 
 			it("TabReact AdminHtml JS", async () => {
@@ -571,7 +575,11 @@ describe("adapter creation =>", () => {
 					tabReact: "yes",
 					language: "JavaScript",
 				};
-				await expectSuccess("tabReact_adminHtml_JS", answers, file => file.name.startsWith("admin/"));
+				await expectSuccess(
+					"tabReact_adminHtml_JS",
+					answers,
+					file => file.name.startsWith("admin/") || file.name.startsWith("src-admin/") || file.name === "tasks.ts",
+				);
 			});
 
 			it("I18n with JSON", async () => {
