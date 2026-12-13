@@ -37,8 +37,7 @@ const templateFunction: TemplateFunction = async answers => {
 	const devDependencyPromises = [
 		...[
 			// testing and translations are always required
-			// @iobroker/testing 6+ dropped support for Node.js 20, so stay on 5.x there
-			minNodeVersion === "20" ? "@iobroker/testing@^5" : "@iobroker/testing",
+			"@iobroker/testing",
 			"@iobroker/adapter-dev",
 		],
 		...(isAdapter

@@ -27,34 +27,33 @@ To fix this, add the typings of the test runner to the `compilerOptions` in your
 If your adapter uses other global typings, for example `chai/register-should` or `sinon-chai`, add them to this list as well.
 The other `tsconfig.*.json` files extend the root `tsconfig.json` and need no change.
 
-## Choose the matching @iobroker/testing version
+## Update @iobroker/testing to 6.3.4 or newer
 
-`@iobroker/testing` 6.0.0 dropped support for Node.js 18 and 20 and requires Node.js 22.19 or newer.
+On Node.js 22 and newer, the integration tests install the `dev` version of `js-controller` by default, which is now version 8.
+`@iobroker/testing` 5.x and 6.x before 6.3.4 fail with it, because the test installation gets no `iobroker.json`:
 
-- If your adapter still supports Node.js 20 (`"engines": { "node": ">=20" }` and Node.js 20.x in the test matrix of
-  `.github/workflows/test-and-release.yml`), stay on version 5:
+```
+Error: /tmp/test-iobroker.<adapter>/iobroker-data/iobroker.json: ENOENT: no such file or directory
+```
 
-  ```diff
-  -   "@iobroker/testing": "^5.2.2",
-  +   "@iobroker/testing": "^5.3.0",
-  ```
+Update `@iobroker/testing` in the `devDependencies` of your `package.json`:
 
-- If your adapter requires Node.js 22 or newer, you can update to version 6:
+```diff
+-   "@iobroker/testing": "^5.2.2",
++   "@iobroker/testing": "^6.3.4",
+```
 
-  ```diff
-  -   "@iobroker/testing": "^5.2.2",
-  +   "@iobroker/testing": "^6.3.4",
-  ```
+Notes on version 6:
 
-  Version 6 fails the package tests if `package.json` defines a `prepare` script, and since 6.1.0
-  `harness.changeAdapterConfig()` encrypts the properties listed in `encryptedNative` itself:
-  integration tests must pass those values as plain text.
-  See the [changelog of @iobroker/testing](https://github.com/ioBroker/testing/blob/master/CHANGELOG.md).
+- Its `engines` field requires Node.js 22.19 or newer, so `npm install` warns about it on Node.js 20.
+  The integration tests still run there: on Node.js 20 and older, `@iobroker/testing` installs `js-controller` 7.2.2.
+- The package tests fail if `package.json` defines a `prepare` script.
+- Since 6.1.0, `harness.changeAdapterConfig()` encrypts the properties listed in `encryptedNative` itself.
+  Integration tests must pass those values as plain text.
 
-Dependabot does not distinguish between these cases. If your adapter supports Node.js 20, do not merge a Dependabot PR
-that updates `@iobroker/testing` to version 6.
+See the [changelog of @iobroker/testing](https://github.com/ioBroker/testing/blob/master/CHANGELOG.md).
 
 ## After the changes
 
 1. Run `npm install`
-2. Run `npm run check` (if you use type checking) or `npx tsc --noEmit` and `npm test` to verify everything works
+2. Run `npm run check` (if you use type checking) or `npx tsc --noEmit`, then `npm test` and `npm run test:integration`

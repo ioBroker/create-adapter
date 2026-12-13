@@ -8,7 +8,7 @@
 ## __WORK IN PROGRESS__
 
 - (@GermanBluefox) List the global typings (`node`, `mocha`) in the generated `tsconfig.json`, because current `@tsconfig/node*` versions only include the Node.js typings · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
-- (@GermanBluefox) Use `@iobroker/testing` 5.x for adapters that support Node.js 20, because version 6 requires Node.js 22.19 or newer · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
+- (@GermanBluefox) Generated adapters use `@iobroker/testing` 6.3.4 or newer, which is required for the integration tests with js-controller 8 · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
 - (@GermanBluefox) Update the dependencies of the adapter creator
 
 ## 3.1.5 (2026-05-04)
