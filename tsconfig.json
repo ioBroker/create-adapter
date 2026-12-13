@@ -21,6 +21,16 @@
 		"typeRoots": [
 			"./src/@types",
 			"./node_modules/@types"
+		],
+		// Global type definitions to include. @tsconfig/node* only includes "node",
+		// so the test runner and assertion library typings must be listed explicitly
+		"types": [
+			"node",
+			"mocha",
+			"chai",
+			"chai/register-should",
+			"chai-as-promised",
+			"sinon-chai"
 		]
 	},
 	"include": [

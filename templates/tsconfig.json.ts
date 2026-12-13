@@ -62,6 +62,10 @@ export = (answers => {
 		// This is necessary for the automatic typing of the adapter config
 		"resolveJsonModule": true,
 
+		// @tsconfig/node${minNodeVersion} only includes the Node.js typings, so the typings
+		// of the test runner (mocha, installed with @iobroker/testing) must be listed here
+		"types": ["node", "mocha"],
+
 		// If you want to disable the stricter type checks (not recommended), uncomment the following line
 		// "strict": false,
 		// And enable some of those features for more fine-grained control

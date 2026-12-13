@@ -988,10 +988,7 @@ export interface SelectAdapterSettings extends BaseAdapterSettings<string> {
 	options: AdapterSelectOption[];
 }
 export type AdapterSettings =
-	| StringAdapterSettings
-	| NumberAdapterSettings
-	| BooleanAdapterSettings
-	| SelectAdapterSettings;
+	StringAdapterSettings | NumberAdapterSettings | BooleanAdapterSettings | SelectAdapterSettings;
 
 /**
  * An icon in binary or base64-encoded format.
