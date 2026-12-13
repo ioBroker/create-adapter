@@ -64,7 +64,7 @@
 		"loglevel": "info",
 		"tier": 3,
 		"restartAdapters": [
-			"vis"
+			"vis-2"
 		],
 		"mode": "daemon",
 		"type": "general",
@@ -78,7 +78,7 @@
 			{
 				"js-controller": ">=6.0.11"
 			},
-			"vis"
+			"vis-2"
 		],
 		"globalDependencies": [
 			{
