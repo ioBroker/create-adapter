@@ -4,6 +4,7 @@ import { getFormattedLicense } from "../src/lib/tools";
 
 export = (answers => {
 	const isAdapter = answers.features.indexOf("adapter") > -1;
+	const isWidget = answers.features.indexOf("vis") > -1;
 	const useTypeScript = answers.language === "TypeScript";
 	const useTSWithoutBuild = answers.language === "TypeScript (without build)";
 	const useTypeChecking = useTypeScript || useTSWithoutBuild || answers.tools?.includes("type checking");
@@ -33,6 +34,16 @@ export = (answers => {
 		npmScripts["watch:ts"] = "Compile the TypeScript sources and watch for changes.";
 		npmScripts["build:react"] = "Compile the React sources.";
 		npmScripts["watch:react"] = "Compile the React sources and watch for changes.";
+	}
+
+	if (isWidget) {
+		npmScripts.build = npmScripts.build
+			? `${npmScripts.build.slice(0, -1)} and the vis-2 widgets.`
+			: "Compile the vis-2 widgets.";
+		npmScripts["build:widgets"] = "Compile the vis-2 widgets in \`src-widgets\` into \`widgets\`.";
+		if (useESLint) {
+			npmScripts["lint:widgets"] = "Runs \`ESLint\` for the vis-2 widgets.";
+		}
 	}
 
 	if (isAdapter) {
@@ -132,7 +143,7 @@ ${
 			? useTypeScript
 				? "[src/main.ts](src/main.ts)"
 				: "[main.js](main.js)"
-			: `[widgets/${answers.adapterName}.html](widgets/${answers.adapterName}.html)`
+			: `[src-widgets/src](src-widgets/src)`
 	} and start programming!
 
 ### Best Practices
@@ -162,8 +173,22 @@ either in \`tsconfig.json\` or by changing options for the build tasks. These op
 }
 
 ${
-	isAdapter
-		? `### Writing tests
+	isWidget
+		? `### Developing the vis-2 widgets
+The widgets are React components in [\`src-widgets/src\`](src-widgets/src), written in TypeScript. They are bundled with
+[Vite](https://vite.dev/) and module federation, so vis-2 can load them at runtime.
+\`npm run build:widgets\` installs the dependencies in \`src-widgets\` (if needed), builds the widgets and copies them to
+\`widgets/${answers.adapterName}\`. The folder \`widgets\` is published on npm, but not committed to git.
+
+To add a widget, create a new component in \`src-widgets/src\`, add it to \`exposes\` in \`src-widgets/vite.config.ts\` and to
+\`components\` of \`common.visWidgets\` in \`io-package.json\`. The texts of the widgets are translated in \`src-widgets/src/i18n\`.
+More examples can be found in the [widget set template](https://github.com/ioBroker/ioBroker.vis-2-widgets-react-template).
+
+`
+		: ""
+}${
+		isAdapter
+			? `### Writing tests
 When done right, testing code is invaluable, because it gives you the 
 confidence to change your code while knowing exactly if and when 
 something breaks. A good read on the topic of test-driven development 
@@ -175,8 +200,8 @@ The template provides you with basic tests for the adapter startup and package f
 It is recommended that you add your own tests into the mix.
 
 `
-		: ""
-}### Publishing the ${isAdapter ? "adapter" : "widget"}
+			: ""
+	}### Publishing the ${isAdapter ? "adapter" : "widget"}
 Using GitHub Actions, you can enable automatic releases on npm whenever you push a new git tag that matches the form 
 \`v<major>.<minor>.<patch>\`. We **strongly recommend** that you do. The necessary steps are described in \`.github/workflows/test-and-release.yml\`.
 

@@ -204,8 +204,9 @@ void (async () => {
 			console.log(blue(`[${i + 1}/${keys.length}] `) + tplName);
 			const template = templates[tplName];
 			const isAdapter = template.features?.includes("adapter");
-			if (!isAdapter) {
-				console.log("not an adapter template, skipping tests...");
+			const isWidget = template.features?.includes("vis");
+			if (!isAdapter && !isWidget) {
+				console.log("neither an adapter nor a widget template, skipping tests...");
 				continue;
 			}
 			const templateDir = getTemplateDir(tplName);
@@ -213,11 +214,16 @@ void (async () => {
 				cwd: templateDir,
 				stdio: "inherit",
 			};
-			// TypeScript adapters need to be built before testing
+			if (!template.tools?.includes("ESLint") && !template.tools?.includes("type checking")) {
+				// The dependencies were not installed for linting
+				console.log("installing dependencies...");
+				execSync(`npm install --loglevel error --no-audit`, cmdOpts);
+			}
+			// TypeScript adapters and vis-2 widgets need to be built before testing
 			const isTypeScript = template.language === "TypeScript";
-			const needsBuild = isTypeScript || template.adminUi === "react";
+			const needsBuild = isTypeScript || template.adminUi === "react" || isWidget;
 			if (needsBuild) {
-				console.log("building adapter...");
+				console.log(`building ${isAdapter ? "adapter" : "widgets"}...`);
 				try {
 					execSync(`npm run build`, cmdOpts);
 				} catch (e) {
@@ -227,6 +233,17 @@ void (async () => {
 					continue; // Skip tests if build fails
 				}
 			}
+			if (isWidget && template.tools?.includes("ESLint")) {
+				// The widgets have their own ESLint configuration, their dependencies are installed by the build
+				console.log("executing ESLint for the widgets...");
+				try {
+					execSync(`npm run lint:widgets`, cmdOpts);
+				} catch (e) {
+					console.error(red(`ESLint failed for the widgets of template ${tplName}:`));
+					console.error((e as Error).message || e);
+					hadError = true;
+				}
+			}
 			console.log("running package tests...");
 			try {
 				execSync(`npm run test:package`, cmdOpts);
@@ -234,6 +251,10 @@ void (async () => {
 				console.error(red(`Package tests failed for template ${tplName}:`));
 				console.error((e as Error).message || e);
 				hadError = true;
+			}
+			if (!isAdapter) {
+				console.log("not an adapter template, skipping integration tests...");
+				continue;
 			}
 			console.log("running integration tests...");
 			try {

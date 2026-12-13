@@ -8,6 +8,11 @@ const templateFunction: TemplateFunction = answers => {
 	}
 
 	const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
+	const isWidget = answers.features?.includes("vis");
+	const hasTsConfig =
+		answers.language === "TypeScript" ||
+		answers.language === "TypeScript (without build)" ||
+		!!answers.tools?.includes("type checking");
 
 	// Build the ignores array based on project structure
 	const ignores = [
@@ -22,8 +27,18 @@ const templateFunction: TemplateFunction = answers => {
 		"'admin/admin.d.ts'",
 		"'admin/blockly.js'",
 		"'**/adapter-config.d.ts'",
-		"'widgets/**/*.js'", // Keep ignoring VIS widget files for official config
 	];
+
+	if (isWidget) {
+		// The vis-2 widgets have their own ESLint configuration in src-widgets, widgets/ contains the built files
+		ignores.push("'src-widgets/'", "'widgets/'");
+		if (!hasTsConfig) {
+			// Typed linting of the widget build script needs a tsconfig.json
+			ignores.push("'tasks.ts'");
+		}
+	} else {
+		ignores.push("'widgets/**/*.js'");
+	}
 
 	if (useReact) {
 		ignores.push("'admin/build'");

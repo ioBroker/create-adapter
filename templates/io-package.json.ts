@@ -4,11 +4,13 @@ import { licenses, type LicenseType } from "../src/lib/core/licenses";
 import type { AdapterSettings } from "../src/lib/core/questions";
 import { getDefaultAnswer, getIconName } from "../src/lib/core/questions";
 import type { TemplateFunction } from "../src/lib/createAdapter";
+import { getVisWidgetNames } from "../src/lib/visWidgets";
 
 export = (async answers => {
 	const isAdapter = answers.features.indexOf("adapter") > -1;
 	const isWidget = answers.features.indexOf("vis") > -1;
 	const widgetIsMainFunction = answers.widgetIsMainFunction === "main";
+	const visWidgetNames = getVisWidgetNames(answers);
 	const useJsonConfig = answers.adminUi === "json";
 	const useAdminReact = answers.adminUi === "react";
 	const useTabReact = answers.tabReact === "yes";
@@ -98,8 +100,17 @@ export = (async answers => {
 		"loglevel": "info",
 		"tier": 3,
 		${
-			isWidget && widgetIsMainFunction
+			isWidget
 				? `
+			"visWidgets": {
+				"${visWidgetNames.federation}": {
+					"i18n": "component",
+					"name": "${visWidgetNames.federation}",
+					"url": "${answers.adapterName}/customWidgets.js",
+					"bundlerType": "module",
+					"components": ["${visWidgetNames.component}"],
+				},
+			},
 			"restartAdapters": ["vis-2"],
 		`
 				: ""
