@@ -381,18 +381,6 @@ describe("adapter creation =>", () => {
 				await expectSuccess("vis_widget_additional_function", answers, file => file.name === "io-package.json");
 			});
 
-			it(`Node.js 20 as minimum`, async () => {
-				const answers: Answers = {
-					...baseAnswers,
-					nodeVersion: "20",
-				};
-				await expectSuccess(
-					"minNodeVersion_20",
-					answers,
-					file => file.name === "package.json" || file.name === "tsconfig.json",
-				);
-			});
-
 			it(`Node.js 22 as minimum`, async () => {
 				const answers: Answers = {
 					...baseAnswers,
@@ -684,11 +672,6 @@ describe("adapter creation =>", () => {
 			it("should only test supported Node.js versions", async () => {
 				const testCases = [
 					{
-						nodeVersion: "20",
-						expectedVersions: ["20.x", "22.x", "24.x"],
-						expectedLts: "20.x",
-					},
-					{
 						nodeVersion: "22",
 						expectedVersions: ["22.x", "24.x"],
 						expectedLts: "22.x",
@@ -703,7 +686,7 @@ describe("adapter creation =>", () => {
 				for (const testCase of testCases) {
 					const answers: Answers = {
 						...baseAnswers,
-						nodeVersion: testCase.nodeVersion as "20" | "22" | "24",
+						nodeVersion: testCase.nodeVersion as "22" | "24",
 						target: "github",
 						releaseScript: "yes",
 					};

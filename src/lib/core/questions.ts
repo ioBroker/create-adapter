@@ -566,19 +566,23 @@ export const questionGroups: QuestionGroup[] = [
 				expert: true,
 				optional: true,
 				message: "What's the minimum Node.js version you want to support?",
-				initial: "20",
-				choices: ["20", "22", "24"],
+				initial: "22",
+				choices: ["22", "24"],
+				replay: (answers: Record<string, any>): void => {
+					// Node.js 18 and 20 are no longer supported, upgrade answer files that still use them
+					if (answers.nodeVersion === "18" || answers.nodeVersion === "20") {
+						answers.nodeVersion = "22";
+					}
+				},
 				migrate: ctx => {
-					if (ctx.hasDevDependency("@tsconfig/node18")) {
-						return "20"; // For migrations upgrade to Node.js 20 as minimum
-					} else if (ctx.hasDevDependency("@tsconfig/node20")) {
-						return "20";
+					if (ctx.hasDevDependency("@tsconfig/node18") || ctx.hasDevDependency("@tsconfig/node20")) {
+						return "22"; // For migrations upgrade to Node.js 22 as minimum
 					} else if (ctx.hasDevDependency("@tsconfig/node22")) {
 						return "22";
 					} else if (ctx.hasDevDependency("@tsconfig/node24")) {
 						return "24";
 					}
-					return "20";
+					return "22";
 				},
 			},
 			{
@@ -988,10 +992,7 @@ export interface SelectAdapterSettings extends BaseAdapterSettings<string> {
 	options: AdapterSelectOption[];
 }
 export type AdapterSettings =
-	| StringAdapterSettings
-	| NumberAdapterSettings
-	| BooleanAdapterSettings
-	| SelectAdapterSettings;
+	StringAdapterSettings | NumberAdapterSettings | BooleanAdapterSettings | SelectAdapterSettings;
 
 /**
  * An icon in binary or base64-encoded format.
@@ -1078,7 +1079,7 @@ export interface Answers {
 	/**
 	 *
 	 */
-	nodeVersion?: "20" | "22" | "24";
+	nodeVersion?: "22" | "24";
 	/**
 	 *
 	 */

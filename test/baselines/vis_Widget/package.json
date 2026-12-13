@@ -20,12 +20,12 @@
     "url": "https://github.com/AlCalzone/ioBroker.test-widget.git"
   },
   "engines": {
-    "node": ">= 20"
+    "node": ">= 22"
   },
   "dependencies": {},
   "devDependencies": {
     "@iobroker/adapter-dev": "^1.5.0",
-    "@iobroker/testing": "^5.2.2"
+    "@iobroker/testing": "^6.3.4"
   },
   "main": "widgets/test-widget.html",
   "files": [

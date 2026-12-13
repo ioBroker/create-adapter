@@ -318,8 +318,8 @@ export function formatJsonString(json: string, indentation: "Tab" | "Space (4)")
 }
 
 export enum Quotemark {
-	"single" = "'",
-	"double" = '"',
+	single = "'",
+	double = '"',
 }
 
 function createESLintOptions(language: Exclude<Answers["language"], undefined>, quotes: keyof typeof Quotemark): any[] {
