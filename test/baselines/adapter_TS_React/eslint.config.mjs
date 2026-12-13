@@ -1,7 +1,6 @@
 import js from '@eslint/js';
 import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
-import react from 'eslint-plugin-react';
 
 export default [
 	js.configs.recommended,
@@ -12,10 +11,7 @@ export default [
 			parserOptions: {
 				ecmaVersion: 'latest',
 				sourceType: 'module',
-				project: ['./tsconfig.json', './admin/tsconfig.json'],
-				ecmaFeatures: {
-					jsx: true,
-				},
+				project: './tsconfig.json',
 			},
 			globals: {
 				'process': 'readonly',
@@ -41,12 +37,9 @@ export default [
 		},
 		plugins: {
 			'@typescript-eslint': tseslint,
-			react,
 		},
 		rules: {
 			...tseslint.configs.recommended.rules,
-			...react.configs.recommended.rules,
-			'react/react-in-jsx-scope': 'off',
 			'indent': [
 				'error',
 				'tab',
@@ -69,11 +62,6 @@ export default [
 				}
 			],
 		},
-		settings: {
-			react: {
-				version: 'detect',
-			},
-		},
 	},
 	{
 		ignores: [
@@ -84,11 +72,13 @@ export default [
 			'*.config.mjs',
 			'build/',
 			'dist/',
-			'admin/build/',
 			'admin/words.js',
 			'admin/admin.d.ts',
 			'admin/blockly.js',
 			'**/adapter-config.d.ts',
+			// The admin UI has its own ESLint configuration, admin/assets contains the built files
+			'src-admin/',
+			'admin/assets/',
 		],
 	},
 ];

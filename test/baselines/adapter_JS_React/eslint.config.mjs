@@ -1,5 +1,4 @@
 import js from '@eslint/js';
-import react from 'eslint-plugin-react';
 
 export default [
 	js.configs.recommended,
@@ -28,19 +27,11 @@ export default [
 				'it': 'readonly',
 				'ioBroker': 'readonly',
 			},
-			parserOptions: {
-				ecmaFeatures: {
-					jsx: true,
-				},
-			},
 		},
 		plugins: {
-			react,
 		},
 		rules: {
 			...js.configs.recommended.rules,
-			...react.configs.recommended.rules,
-			'react/react-in-jsx-scope': 'off',
 			'indent': [
 				'error',
 				'tab',
@@ -63,11 +54,6 @@ export default [
 				}
 			],
 		},
-		settings: {
-			react: {
-				version: 'detect',
-			},
-		},
 	},
 	{
 		ignores: [
@@ -78,11 +64,13 @@ export default [
 			'*.config.mjs',
 			'build/',
 			'dist/',
-			'admin/build/',
 			'admin/words.js',
 			'admin/admin.d.ts',
 			'admin/blockly.js',
 			'**/adapter-config.d.ts',
+			// The admin UI has its own ESLint configuration, admin/assets contains the built files
+			'src-admin/',
+			'admin/assets/',
 		],
 	},
 ];

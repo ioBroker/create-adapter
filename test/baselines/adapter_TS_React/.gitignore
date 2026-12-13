@@ -16,3 +16,9 @@ Thumbs.db
 # i18n intermediate files
 admin/i18n/flat.txt
 admin/i18n/*/flat.txt
+
+# admin UI, built from src-admin with "npm run build:react"
+admin/assets/
+admin/index_m.html
+src-admin/node_modules/
+src-admin/build/

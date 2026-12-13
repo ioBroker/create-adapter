@@ -1,5 +1,3 @@
-admin/index_m.html
-admin/style.css
 admin/test-adapter.png
 lib/adapter-config.d.ts
 io-package.json

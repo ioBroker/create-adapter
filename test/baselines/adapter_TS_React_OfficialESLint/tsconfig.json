@@ -40,10 +40,13 @@
 	},
 	"include": [
 		"src/**/*.ts",
-		"test/**/*.ts"
+		"test/**/*.ts",
+		"tasks.ts"
 	],
 	"exclude": [
 		"build/**",
+		"src-admin/**",
+		"admin/assets/**",
 		"node_modules/**",
 		"widgets/**"
 	]
