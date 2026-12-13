@@ -1,0 +1,29 @@
+{
+  "name": "iobroker.test-adapter-widgets",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@iobroker/gui-components": "^10.4.15",
+    "@iobroker/types-vis-2": "^2.20.19",
+    "@module-federation/vite": "^1.26.0",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2",
+    "vite-plugin-commonjs": "^0.10.4"
+  },
+  "devDependencies": {
+    "@iobroker/eslint-config": "^2.3.4"
+  },
+  "scripts": {
+    "start": "vite --port 4173 --strictPort",
+    "build": "tsc && vite build",
+    "lint": "eslint -c eslint.config.mjs"
+  }
+}

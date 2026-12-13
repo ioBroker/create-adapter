@@ -63,6 +63,20 @@
 		"readme": "https://github.com/AlCalzone/ioBroker.test-adapter/blob/main/README.md",
 		"loglevel": "info",
 		"tier": 3,
+		"visWidgets": {
+			"TestAdapterWidgets": {
+				"i18n": "component",
+				"name": "TestAdapterWidgets",
+				"url": "test-adapter/customWidgets.js",
+				"bundlerType": "module",
+				"components": [
+					"TestAdapterWidget"
+				]
+			}
+		},
+		"restartAdapters": [
+			"vis-2"
+		],
 		"onlyWWW": true,
 		"singleton": true,
 		"type": "visualization-widgets",

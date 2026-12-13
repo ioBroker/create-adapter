@@ -64,32 +64,6 @@ export default [
 		},
 	},
 	{
-		files: ['widgets/**/*.js'],
-		languageOptions: {
-			ecmaVersion: 5,
-			sourceType: 'script',
-			globals: {
-				'console': 'readonly',
-				'setTimeout': 'readonly',
-			},
-		},
-		rules: {
-			// Visualizations may run in very old browsers
-			'no-var': 'off',
-			'prefer-const': 'off',
-			'prefer-arrow-callback': 'off',
-			// The example code does not use some parameters
-			'no-unused-vars': [
-				'warn',
-				{
-					'ignoreRestSiblings': true,
-					'argsIgnorePattern': '^_',
-					'varsIgnorePattern': '^_'
-				}
-			]
-		}
-	},
-	{
 		ignores: [
 			'.dev-server/',
 			'.vscode/',
@@ -103,6 +77,9 @@ export default [
 			'admin/admin.d.ts',
 			'admin/blockly.js',
 			'**/adapter-config.d.ts',
+			// The vis-2 widgets have their own ESLint configuration, widgets/ contains the built files
+			'src-widgets/',
+			'widgets/',
 		],
 	},
 ];
