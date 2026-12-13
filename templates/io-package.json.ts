@@ -100,7 +100,7 @@ export = (async answers => {
 		${
 			isWidget && widgetIsMainFunction
 				? `
-			"restartAdapters": ["vis"],
+			"restartAdapters": ["vis-2"],
 		`
 				: ""
 		}
@@ -165,7 +165,7 @@ export = (async answers => {
 		${useReact ? `"eraseOnUpload": true,` : ""}
 		"dependencies": [
 			${isAdapter ? `{ "js-controller": ">=6.0.11" },` : ""}
-			${isWidget && widgetIsMainFunction ? `"vis",` : ""}
+			${isWidget && widgetIsMainFunction ? `"vis-2",` : ""}
 		],
 		"globalDependencies": [
 			${isAdapter ? `{ "admin": ">=7.0.23" },` : ""}

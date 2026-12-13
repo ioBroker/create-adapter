@@ -9,6 +9,7 @@
 
 - (@GermanBluefox) List the global typings (`node`, `mocha`) in the generated `tsconfig.json`, because current `@tsconfig/node*` versions only include the Node.js typings · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
 - (@GermanBluefox) Generated adapters use `@iobroker/testing` 6.3.4 or newer, which is required for the integration tests with js-controller 8 · [Migration guide](docs/updates/20261213_tsconfig_types_and_testing_6.md)
+- (@GermanBluefox) VIS widgets that are the main adapter functionality depend on `vis-2` instead of `vis` · [Migration guide](docs/updates/20261213_vis2_dependency.md)
 - (@GermanBluefox) Update the dependencies of the adapter creator
 
 ## 3.1.5 (2026-05-04)
