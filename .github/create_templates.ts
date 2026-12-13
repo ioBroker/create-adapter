@@ -175,7 +175,7 @@ void (async () => {
 					execSync(`npm run lint`, cmdOpts);
 				} catch (e) {
 					console.error(red(`ESLint failed for template ${tplName}:`));
-					console.error(e.message || e);
+					console.error((e as Error).message || e);
 					hadError = true;
 				}
 			}
@@ -185,7 +185,7 @@ void (async () => {
 					execSync(`npm run check`, cmdOpts);
 				} catch (e) {
 					console.error(red(`Type check failed for template ${tplName}:`));
-					console.error(e.message || e);
+					console.error((e as Error).message || e);
 					hadError = true;
 				}
 			}
@@ -222,7 +222,7 @@ void (async () => {
 					execSync(`npm run build`, cmdOpts);
 				} catch (e) {
 					console.error(red(`Build failed for template ${tplName}:`));
-					console.error(e.message || e);
+					console.error((e as Error).message || e);
 					hadError = true;
 					continue; // Skip tests if build fails
 				}
@@ -232,7 +232,7 @@ void (async () => {
 				execSync(`npm run test:package`, cmdOpts);
 			} catch (e) {
 				console.error(red(`Package tests failed for template ${tplName}:`));
-				console.error(e.message || e);
+				console.error((e as Error).message || e);
 				hadError = true;
 			}
 			console.log("running integration tests...");
@@ -240,7 +240,7 @@ void (async () => {
 				execSync(`npm run test:integration`, cmdOpts);
 			} catch (e) {
 				console.error(red(`Integration tests failed for template ${tplName}:`));
-				console.error(e.message || e);
+				console.error((e as Error).message || e);
 				hadError = true;
 			}
 		}

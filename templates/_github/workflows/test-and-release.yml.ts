@@ -16,7 +16,7 @@ const templateFunction: TemplateFunction = answers => {
 	const ltsNodeVersion = `${minNodeVersion}.x`;
 
 	// Filter test versions to only include versions >= the minimum version
-	const allTestVersions = ["20.x", "22.x", "24.x"];
+	const allTestVersions = ["22.x", "24.x"];
 	const minVersionNumber = parseInt(minNodeVersion, 10);
 	const adapterTestVersions = allTestVersions.filter(version => {
 		const versionNumber = parseInt(version.split(".")[0], 10);

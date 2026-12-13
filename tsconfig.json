@@ -1,7 +1,7 @@
 {
 	// To update the compilation target, install a different version of @tsconfig/node... and reference it here
 	// https://github.com/tsconfig/bases#node-12-tsconfigjson
-	"extends": "@tsconfig/node20/tsconfig.json",
+	"extends": "@tsconfig/node22/tsconfig.json",
 	"compilerOptions": {
 		// do not compile anything, this file is just to configure type checking
 		// the compilation is configured in tsconfig.build.json
@@ -21,6 +21,16 @@
 		"typeRoots": [
 			"./src/@types",
 			"./node_modules/@types"
+		],
+		// Global type definitions to include. @tsconfig/node* only includes "node",
+		// so the test runner and assertion library typings must be listed explicitly
+		"types": [
+			"node",
+			"mocha",
+			"chai",
+			"chai/register-should",
+			"chai-as-promised",
+			"sinon-chai"
 		]
 	},
 	"include": [

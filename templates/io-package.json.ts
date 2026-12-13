@@ -1,5 +1,4 @@
 import { translateText } from "@iobroker/adapter-dev/build/translate";
-import { composeObject } from "alcalzone-shared/objects";
 import * as JSON5 from "json5";
 import { licenses, type LicenseType } from "../src/lib/core/licenses";
 import type { AdapterSettings } from "../src/lib/core/questions";
@@ -22,7 +21,7 @@ export = (async answers => {
 
 	const title: string = answers.title || answers.adapterName;
 	const titleLang = JSON.stringify(
-		composeObject(
+		Object.fromEntries(
 			await Promise.all(
 				languages.map(async lang => [lang, await translateText(title, lang)] as [string, string]),
 			),
@@ -31,7 +30,7 @@ export = (async answers => {
 
 	const description: string = answers.description || answers.adapterName;
 	const descriptionLang = JSON.stringify(
-		composeObject(
+		Object.fromEntries(
 			await Promise.all(
 				languages.map(async lang => [lang, await translateText(description, lang)] as [string, string]),
 			),
@@ -101,7 +100,7 @@ export = (async answers => {
 		${
 			isWidget && widgetIsMainFunction
 				? `
-			"restartAdapters": ["vis"],
+			"restartAdapters": ["vis-2"],
 		`
 				: ""
 		}
@@ -166,7 +165,7 @@ export = (async answers => {
 		${useReact ? `"eraseOnUpload": true,` : ""}
 		"dependencies": [
 			${isAdapter ? `{ "js-controller": ">=6.0.11" },` : ""}
-			${isWidget && widgetIsMainFunction ? `"vis",` : ""}
+			${isWidget && widgetIsMainFunction ? `"vis-2",` : ""}
 		],
 		"globalDependencies": [
 			${isAdapter ? `{ "admin": ">=7.0.23" },` : ""}

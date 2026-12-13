@@ -75,3 +75,26 @@ describe("questions/formatAnswers()", () => {
 describe("questions/validateAnswers()", () => {
 	it.skip("TODO: This is already tested by test:baselines");
 });
+
+describe("questions/nodeVersion", () => {
+	const nodeVersionQuestion = questions.find(q => q.name === "nodeVersion")!;
+
+	it("should only offer Node.js 22 and newer", () => {
+		expect((nodeVersionQuestion as any).choices).to.deep.equal(["22", "24"]);
+		expect(nodeVersionQuestion.initial).to.equal("22");
+	});
+
+	for (const oldVersion of ["18", "20"]) {
+		it(`should upgrade a replayed Node.js ${oldVersion} answer to 22`, () => {
+			const answers: Record<string, any> = { nodeVersion: oldVersion };
+			nodeVersionQuestion.replay!(answers);
+			expect(answers.nodeVersion).to.equal("22");
+		});
+	}
+
+	it("should keep a replayed Node.js 24 answer", () => {
+		const answers: Record<string, any> = { nodeVersion: "24" };
+		nodeVersionQuestion.replay!(answers);
+		expect(answers.nodeVersion).to.equal("24");
+	});
+});
