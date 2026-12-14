@@ -39,7 +39,7 @@
   "scripts": {
     "test:package": "mocha test/package --exit",
     "test": "npm run test:package",
-    "build:widgets": "tsx tasks.ts",
+    "build:widgets": "tsx tasks.ts --widgets",
     "build": "npm run build:widgets",
     "translate": "translate-adapter"
   },

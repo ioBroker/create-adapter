@@ -1,4 +1,5 @@
 import type { TemplateFunction } from "../src/lib/createAdapter";
+import { getReactAdmin } from "../src/lib/guiProjects";
 
 const templateFunction: TemplateFunction = answers => {
 	// This version is intended for use in JS projects
@@ -17,16 +18,12 @@ const templateFunction: TemplateFunction = answers => {
 	}
 
 	const usePrettier = answers.tools && answers.tools.indexOf("Prettier") > -1;
-	const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
+	// The admin UI in src-admin has its own ESLint configuration
+	const useReact = getReactAdmin(answers).any;
 	const isWidget = answers.features && answers.features.indexOf("vis") > -1;
 
 	// Build base config
 	let config = `import js from '@eslint/js';`;
-
-	if (useReact) {
-		config += `
-import react from 'eslint-plugin-react';`;
-	}
 
 	config += `
 
@@ -56,32 +53,12 @@ export default [
 				'describe': 'readonly',
 				'it': 'readonly',
 				'ioBroker': 'readonly',
-			},${
-				useReact
-					? `
-			parserOptions: {
-				ecmaFeatures: {
-					jsx: true,
-				},
-			},`
-					: ""
-			}
+			},
 		},
-		plugins: {${
-			useReact
-				? `
-			react,`
-				: ""
-		}
+		plugins: {
 		},
 		rules: {
 			...js.configs.recommended.rules,${
-				useReact
-					? `
-			...react.configs.recommended.rules,
-			'react/react-in-jsx-scope': 'off',`
-					: ""
-			}${
 				!usePrettier
 					? `
 			'indent': [
@@ -107,16 +84,7 @@ export default [
 					'varsIgnorePattern': '^_'
 				}
 			],
-		},${
-			useReact
-				? `
-		settings: {
-			react: {
-				version: 'detect',
-			},
-		},`
-				: ""
-		}
+		},
 	},`;
 
 	config += `
@@ -129,11 +97,17 @@ export default [
 			'*.config.mjs',
 			'build/',
 			'dist/',
-			'admin/build/',
 			'admin/words.js',
 			'admin/admin.d.ts',
 			'admin/blockly.js',
 			'**/adapter-config.d.ts',${
+				useReact
+					? `
+			// The admin UI has its own ESLint configuration, admin/assets contains the built files
+			'src-admin/',
+			'admin/assets/',`
+					: ""
+			}${
 				isWidget
 					? `
 			// The vis-2 widgets have their own ESLint configuration, widgets/ contains the built files

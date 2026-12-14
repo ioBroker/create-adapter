@@ -634,7 +634,10 @@ export const questionGroups: QuestionGroup[] = [
 				initial: "no",
 				choices: ["yes", "no"],
 				migrate: async ctx =>
-					(await ctx.fileExists("admin/src/tab.jsx")) || (await ctx.fileExists("admin/src/tab.tsx"))
+					// src-admin since 4.0, admin/src until 3.x
+					(await ctx.fileExists("src-admin/tab_m.html")) ||
+					(await ctx.fileExists("admin/src/tab.jsx")) ||
+					(await ctx.fileExists("admin/src/tab.tsx"))
 						? "yes"
 						: "no",
 			},
@@ -1295,6 +1298,11 @@ async function migrateAdminUi(context: MigrationContextBase): Promise<string> {
 	if (await context.fileExists("admin/jsonConfig.json")) {
 		return "json";
 	}
+	// The React settings page in src-admin (since 4.0)
+	if (await context.fileExists("src-admin/index_m.html")) {
+		return "react";
+	}
+	// The React settings page in admin/src (until 3.x)
 	const hasJsx = await context.hasFilesWithExtension("admin/src", ".jsx", f => !f.endsWith("tab.jsx"));
 	const hasTsx = await context.hasFilesWithExtension("admin/src", ".tsx", f => !f.endsWith("tab.tsx"));
 	if (hasJsx || hasTsx) {

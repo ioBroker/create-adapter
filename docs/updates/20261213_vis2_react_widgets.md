@@ -65,7 +65,7 @@ The widgets are built now, so `widgets/` contains only generated files:
  	"scripts": {
 -		"build": "build-adapter ts",
 +		"build": "build-adapter ts && npm run build:widgets",
-+		"build:widgets": "tsx tasks.ts",
++		"build:widgets": "tsx tasks.ts --widgets",
 +		"lint:widgets": "npm --prefix src-widgets run lint",
  	},
  	"devDependencies": {

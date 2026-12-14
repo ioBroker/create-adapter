@@ -219,9 +219,10 @@ void (async () => {
 				console.log("installing dependencies...");
 				execSync(`npm install --loglevel error --no-audit`, cmdOpts);
 			}
-			// TypeScript adapters and vis-2 widgets need to be built before testing
+			// TypeScript adapters, the React admin UI and vis-2 widgets need to be built before testing
 			const isTypeScript = template.language === "TypeScript";
-			const needsBuild = isTypeScript || template.adminUi === "react" || isWidget;
+			const useReactAdmin = template.adminUi === "react" || template.tabReact === "yes";
+			const needsBuild = isTypeScript || useReactAdmin || isWidget;
 			if (needsBuild) {
 				console.log(`building ${isAdapter ? "adapter" : "widgets"}...`);
 				try {
@@ -231,6 +232,17 @@ void (async () => {
 					console.error((e as Error).message || e);
 					hadError = true;
 					continue; // Skip tests if build fails
+				}
+			}
+			if (useReactAdmin && template.tools?.includes("ESLint")) {
+				// The admin UI has its own ESLint configuration, its dependencies are installed by the build
+				console.log("executing ESLint for the admin UI...");
+				try {
+					execSync(`npm run lint:react`, cmdOpts);
+				} catch (e) {
+					console.error(red(`ESLint failed for the admin UI of template ${tplName}:`));
+					console.error((e as Error).message || e);
+					hadError = true;
 				}
 			}
 			if (isWidget && template.tools?.includes("ESLint")) {

@@ -71,7 +71,7 @@ Several npm scripts are predefined for your convenience. You can run them using 
 | `translate` | Translates texts in your adapter to all required languages, see [`@iobroker/adapter-dev`](https://github.com/ioBroker/adapter-dev#manage-translations) for more details. |
 
 ### Configuring the compilation
-The adapter template uses [esbuild](https://esbuild.github.io/) to compile TypeScript and/or React code. You can configure many compilation settings 
+The adapter template uses [esbuild](https://esbuild.github.io/) to compile TypeScript code. You can configure many compilation settings 
 either in `tsconfig.json` or by changing options for the build tasks. These options are described in detail in the
 [`@iobroker/adapter-dev` documentation](https://github.com/ioBroker/adapter-dev#compile-adapter-files).
 

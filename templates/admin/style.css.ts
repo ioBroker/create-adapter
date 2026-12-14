@@ -3,9 +3,9 @@ import { readFile } from "../../src/lib/createAdapter";
 
 export = (answers => {
 	const isAdapter = answers.features.indexOf("adapter") > -1;
-	const useJsonConfig = answers.adminUi === "json";
-	const noConfig = answers.adminUi === "none";
-	if (!isAdapter || useJsonConfig || noConfig) {
+	// Only the HTML settings page uses it
+	const useHtml = answers.adminUi === "html";
+	if (!isAdapter || !useHtml) {
 		return;
 	}
 

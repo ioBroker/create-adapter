@@ -65,7 +65,7 @@
     "test": "npm run test:ts && npm run test:package",
     "check": "tsc --noEmit",
     "lint": "eslint -c eslint.config.mjs .",
-    "build:widgets": "tsx tasks.ts",
+    "build:widgets": "tsx tasks.ts --widgets",
     "lint:widgets": "npm --prefix src-widgets run lint",
     "translate": "translate-adapter"
   },

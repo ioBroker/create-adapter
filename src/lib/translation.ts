@@ -4,6 +4,7 @@ import type { AdapterSettings, Answers } from "./core/questions";
 import { getDefaultAnswer } from "./core/questions";
 import type { TemplateFunction } from "./createAdapter";
 import { formatJsonString } from "./tools";
+import { getReactAdmin } from "./guiProjects";
 
 export type Languages = "en" | "de" | "ru" | "pt" | "nl" | "fr" | "it" | "es" | "pl" | "uk" | "zh-cn";
 
@@ -92,8 +93,8 @@ export function getI18nJsonTemplate(language: Languages, forReact: boolean): Tem
 			return;
 		}
 		if (forReact) {
-			const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
-			if (!useReact) {
+			// The translations of the React admin UI in src-admin
+			if (!getReactAdmin(answers).any) {
 				return;
 			}
 		} else {

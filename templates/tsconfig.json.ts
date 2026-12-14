@@ -1,5 +1,6 @@
 import type { TemplateFunction } from "../src/lib/createAdapter";
 import { RECOMMENDED_NODE_VERSION_FALLBACK } from "../src/lib/constants";
+import { getReactAdmin } from "../src/lib/guiProjects";
 
 export = (answers => {
 	const useTypeScript = answers.language === "TypeScript";
@@ -29,10 +30,20 @@ export = (answers => {
 		exclude = ``;
 	}
 
-	if (answers.features?.includes("vis")) {
-		// The build script of the vis-2 widgets, the widgets themselves have their own tsconfig.json in src-widgets
+	const useReactAdmin = getReactAdmin(answers).any;
+	const isWidget = !!answers.features?.includes("vis");
+	if (useReactAdmin || isWidget) {
+		// The build script of the React projects, which have their own tsconfig.json in src-admin and src-widgets
 		include += `,
 		"tasks.ts"`;
+	}
+	if (useReactAdmin) {
+		// The admin UI and its build output in admin/
+		exclude += `
+		"src-admin/**",
+		"admin/assets/**",`;
+	}
+	if (isWidget) {
 		exclude += `
 		"src-widgets/**",`;
 	}

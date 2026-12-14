@@ -1,4 +1,5 @@
 import type { TemplateFunction } from "../src/lib/createAdapter";
+import { getReactAdmin } from "../src/lib/guiProjects";
 
 export = (answers => {
 	const useTypeChecking = answers.language === "JavaScript" && answers.tools?.includes("type checking");
@@ -6,6 +7,7 @@ export = (answers => {
 		return;
 	}
 	const isWidget = answers.features?.includes("vis");
+	const useReactAdmin = getReactAdmin(answers).any;
 
 	const template = `
 // Specialized tsconfig for type-checking js files
@@ -20,6 +22,12 @@ export = (answers => {
 		"**/build",
 		"node_modules/",
 		"widgets/"${
+			useReactAdmin
+				? `,
+		"src-admin/",
+		"admin/assets/"`
+				: ""
+		}${
 			isWidget
 				? `,
 		"src-widgets/"`

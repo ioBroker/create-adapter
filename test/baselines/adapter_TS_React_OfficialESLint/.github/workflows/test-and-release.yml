@@ -91,6 +91,6 @@ jobs:
 #          sentry-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
 #          sentry-project: "iobroker-test-adapter"
 #          sentry-version-prefix: "iobroker.test-adapter"
-#          sentry-sourcemap-paths: "build/ admin/build/"
+#          sentry-sourcemap-paths: "build/"
 #          # If your sentry project is linked to a GitHub repository, you can enable the following option
 #          # sentry-github-integration: true

@@ -1,4 +1,5 @@
 import type { TemplateFunction } from "../src/lib/createAdapter";
+import { getReactAdmin } from "../src/lib/guiProjects";
 
 const templateFunction: TemplateFunction = answers => {
 	const useESLint = answers.tools && answers.tools.indexOf("ESLint") > -1;
@@ -7,7 +8,7 @@ const templateFunction: TemplateFunction = answers => {
 		return;
 	}
 
-	const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
+	const useReact = getReactAdmin(answers).any;
 	const isWidget = answers.features?.includes("vis");
 	const hasTsConfig =
 		answers.language === "TypeScript" ||
@@ -29,19 +30,21 @@ const templateFunction: TemplateFunction = answers => {
 		"'**/adapter-config.d.ts'",
 	];
 
+	if (useReact) {
+		// The admin UI has its own ESLint configuration in src-admin, admin/assets contains the built files
+		ignores.push("'src-admin/'", "'admin/assets/'");
+	}
+
 	if (isWidget) {
 		// The vis-2 widgets have their own ESLint configuration in src-widgets, widgets/ contains the built files
 		ignores.push("'src-widgets/'", "'widgets/'");
-		if (!hasTsConfig) {
-			// Typed linting of the widget build script needs a tsconfig.json
-			ignores.push("'tasks.ts'");
-		}
 	} else {
 		ignores.push("'widgets/**/*.js'");
 	}
 
-	if (useReact) {
-		ignores.push("'admin/build'");
+	if ((useReact || isWidget) && !hasTsConfig) {
+		// Typed linting of the build script of the React projects needs a tsconfig.json
+		ignores.push("'tasks.ts'");
 	}
 
 	const template = `// ioBroker eslint template configuration file for js and ts files

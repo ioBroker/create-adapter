@@ -1,14 +1,16 @@
 import type { TemplateFunction } from "../../../src/lib/createAdapter";
 import { RECOMMENDED_NODE_VERSION_FALLBACK } from "../../../src/lib/constants";
+import { getReactAdmin } from "../../../src/lib/guiProjects";
 
 const templateFunction: TemplateFunction = answers => {
 	const isAdapter = answers.features?.includes("adapter");
 	const useTypeScript = answers.language === "TypeScript";
 	const useESLint = answers.tools?.includes("ESLint");
-	const useReact = answers.adminUi === "react" || answers.tabReact === "yes";
+	const useReact = getReactAdmin(answers).any;
 	const isWidget = answers.features?.includes("vis");
 	const needsBuild = useTypeScript || useReact || isWidget;
-	const sourcemapPaths = [...(useTypeScript ? ["build/"] : []), ...(useReact ? ["admin/build/"] : [])];
+	// The React projects are built by vite without source maps
+	const sourcemapPaths = useTypeScript ? ["build/"] : [];
 	const useReleaseScript = answers.releaseScript === "yes";
 	const isGitHub = answers.target === "github";
 
