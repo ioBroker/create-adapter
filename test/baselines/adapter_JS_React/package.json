@@ -30,7 +30,7 @@
     "@eslint/js": "^9.39.5",
     "@iobroker/adapter-dev": "^1.5.0",
     "@iobroker/build-tools": "^4.0.0",
-    "@iobroker/testing": "^6.3.4",
+    "@iobroker/testing": "^6.3.5",
     "eslint": "^9.39.5",
     "tsx": "^4.23.16"
   },

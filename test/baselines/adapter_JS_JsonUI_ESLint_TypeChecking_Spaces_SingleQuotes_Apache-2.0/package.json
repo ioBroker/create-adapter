@@ -29,7 +29,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@iobroker/adapter-dev": "^1.5.0",
-    "@iobroker/testing": "^6.3.4",
+    "@iobroker/testing": "^6.3.5",
     "@tsconfig/node22": "^22.0.8",
     "@types/iobroker": "npm:@iobroker/types@^8.0.0",
     "@types/node": "^22.20.8",
