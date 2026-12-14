@@ -1,10 +1,46 @@
-import type { AxiosRequestConfig } from "axios";
+import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import axios from "axios";
 import * as semver from "semver";
 import { applyHttpsProxy, getRequestTimeout } from "./tools";
 
 const allVersionsCache = new Map<string, string[]>();
 const latestVersionCache = new Map<string, string>();
+
+/** How long to wait before each retry of a request to the npm registry that failed temporarily */
+const RETRY_DELAYS_MS = [1000, 3000];
+
+/**
+ * Whether a failed request is worth retrying: no response at all (timeout, connection reset or refused,
+ * DNS error), rate limiting or a server error. Other answers like 404 would not change.
+ *
+ * @param e The error thrown by axios
+ */
+function isTemporaryError(e: unknown): boolean {
+	const err = e as { isAxiosError?: boolean; response?: { status?: number } } | undefined;
+	if (!err?.isAxiosError) {
+		return false;
+	}
+	const status = err.response?.status;
+	return status == undefined || status === 429 || status >= 500;
+}
+
+/**
+ * Sends a request to the npm registry and retries it if it fails temporarily
+ *
+ * @param options The request options for axios
+ */
+async function requestWithRetry<T>(options: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await axios.request<T>(options);
+		} catch (e) {
+			if (attempt >= RETRY_DELAYS_MS.length || !isTemporaryError(e)) {
+				throw e;
+			}
+			await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+		}
+	}
+}
 
 /**
  *
@@ -57,7 +93,7 @@ async function fetchAllPackageVersions(packageName: string): Promise<string[]> {
 	// If an https-proxy is defined as an env variable, use it
 	options = applyHttpsProxy(options);
 
-	const response = await axios.request<any>(options);
+	const response = await requestWithRetry<any>(options);
 	if (response.status !== 200) {
 		throw new Error(`Failed to fetch the versions for ${packageName} (${response.status})`);
 	}
@@ -97,7 +133,7 @@ async function fetchLatestPackageVersion(packageName: string, fallbackVersion?: 
 	// If an https-proxy is defined as an env variable, use it
 	options = applyHttpsProxy(options);
 
-	const response = await axios.request<any>(options);
+	const response = await requestWithRetry<any>(options);
 	if (response.status !== 200) {
 		if (fallbackVersion) {
 			return fallbackVersion;

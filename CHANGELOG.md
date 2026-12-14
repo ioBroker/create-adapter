@@ -5,6 +5,11 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) Fix: the CLI ends with exit code 1 when the adapter cannot be created. Before, it only printed the error and ended with exit code 0, so scripts and CI went on without the adapter
+- (@GermanBluefox) Requests to the npm registry that fail temporarily (no response, rate limiting, server errors) are retried twice
+
 ## 4.1.1 (2026-12-14)
 
 - (@GermanBluefox) Fix: the creator asks again for the dev-server admin port. Since 3.0.0 the question was skipped, so the CLI ran `dev-server setup --adminPort undefined` and the README showed `http://localhost:undefined/`
