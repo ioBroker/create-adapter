@@ -1,5 +1,5 @@
 /*
- * Created with @iobroker/create-adapter v3.1.5
+ * Created with @iobroker/create-adapter v4.0.0
  */
 
 // The adapter-core module gives you access to the core ioBroker functions
@@ -33,8 +33,8 @@ class TestAdapter extends utils.Adapter {
 
 		// The adapters config (in the instance object everything under the attribute "native") is accessible via
 		// this.config:
-		this.log.debug('config option1: ${this.config.option1}');
-		this.log.debug('config option2: ${this.config.option2}');
+		this.log.debug(`config option1: ${this.config.option1}`);
+		this.log.debug(`config option2: ${this.config.option2}`);
 
 		/*
 		For every state in the system there has to be also an object of type state

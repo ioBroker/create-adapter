@@ -569,7 +569,7 @@ export const questionGroups: QuestionGroup[] = [
 				optional: true,
 				message: "What's the minimum Node.js version you want to support?",
 				initial: "22",
-				choices: ["22", "24"],
+				choices: ["22", "24", "26"],
 				replay: (answers: Record<string, any>): void => {
 					// Node.js 18 and 20 are no longer supported, upgrade answer files that still use them
 					if (answers.nodeVersion === "18" || answers.nodeVersion === "20") {
@@ -583,6 +583,8 @@ export const questionGroups: QuestionGroup[] = [
 						return "22";
 					} else if (ctx.hasDevDependency("@tsconfig/node24")) {
 						return "24";
+					} else if (ctx.hasDevDependency("@tsconfig/node26")) {
+						return "26";
 					}
 					return "22";
 				},
@@ -1084,7 +1086,7 @@ export interface Answers {
 	/**
 	 *
 	 */
-	nodeVersion?: "22" | "24";
+	nodeVersion?: "22" | "24" | "26";
 	/**
 	 *
 	 */

@@ -7,10 +7,10 @@ const templateFunction: TemplateFunction = answers => {
 		return;
 	}
 
-	return readFile("dependabot-auto-merge.raw.yml", __dirname);
+	return readFile("automerge-dependabot.raw.yml", __dirname);
 };
 
-templateFunction.customPath = ".github/workflows/dependabot-auto-merge.yml";
+templateFunction.customPath = ".github/workflows/automerge-dependabot.yml";
 // Reformatting this would create mixed tabs and spaces
 templateFunction.noReformat = true;
 export = templateFunction;

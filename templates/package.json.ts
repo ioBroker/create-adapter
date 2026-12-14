@@ -6,6 +6,15 @@ import { fetchPackageReferenceVersion, getPackageName } from "../src/lib/package
 import { RECOMMENDED_NODE_VERSION_FALLBACK } from "../src/lib/constants";
 import { getReactAdmin } from "../src/lib/guiProjects";
 
+/**
+ * Returns the keywords for package.json. The ioBroker repository checker expects the keyword "ioBroker".
+ *
+ * @param keywords The keywords the user entered
+ */
+function getPackageKeywords(keywords: string[]): string[] {
+	return ["ioBroker", ...keywords.filter(keyword => keyword.toLowerCase() !== "iobroker")];
+}
+
 const templateFunction: TemplateFunction = async answers => {
 	// Limit package version downloads to 10 simultaneous connections
 	const pLimit = await import("p-limit");
@@ -262,7 +271,7 @@ const templateFunction: TemplateFunction = async answers => {
 	"contributors": ${JSON.stringify(allContributors)},
 	"homepage": "https://github.com/${answers.authorGithub}/ioBroker.${answers.adapterName}",
 	"license": "${licenses[answers.license!].id}",
-	"keywords": ${JSON.stringify(answers.keywords || getDefaultAnswer("keywords"))},
+	"keywords": ${JSON.stringify(getPackageKeywords(answers.keywords || getDefaultAnswer("keywords") || []))},
 	"repository": {
 		"type": "git",
 		"url": "${gitUrl}",

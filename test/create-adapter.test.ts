@@ -681,20 +681,25 @@ describe("adapter creation =>", () => {
 				const testCases = [
 					{
 						nodeVersion: "22",
-						expectedVersions: ["22.x", "24.x"],
+						expectedVersions: ["22.x", "24.x", "26.x"],
 						expectedLts: "22.x",
 					},
 					{
 						nodeVersion: "24",
-						expectedVersions: ["24.x"],
+						expectedVersions: ["24.x", "26.x"],
 						expectedLts: "24.x",
+					},
+					{
+						nodeVersion: "26",
+						expectedVersions: ["26.x"],
+						expectedLts: "26.x",
 					},
 				];
 
 				for (const testCase of testCases) {
 					const answers: Answers = {
 						...baseAnswers,
-						nodeVersion: testCase.nodeVersion as "22" | "24",
+						nodeVersion: testCase.nodeVersion as "22" | "24" | "26",
 						target: "github",
 						releaseScript: "yes",
 					};

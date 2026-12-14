@@ -21,7 +21,7 @@ const templates: { name: string, templateFunction: TemplateFunction }[] = [
 	{ name: "_github/ISSUE_TEMPLATE/bug_report.yml.ts", templateFunction: require("./_github/ISSUE_TEMPLATE/bug_report.yml") },
 	{ name: "_github/ISSUE_TEMPLATE/config.yml.ts", templateFunction: require("./_github/ISSUE_TEMPLATE/config.yml") },
 	{ name: "_github/ISSUE_TEMPLATE/feature_request.yml.ts", templateFunction: require("./_github/ISSUE_TEMPLATE/feature_request.yml") },
-	{ name: "_github/workflows/dependabot-auto-merge.yml.ts", templateFunction: require("./_github/workflows/dependabot-auto-merge.yml") },
+	{ name: "_github/workflows/automerge-dependabot.yml.ts", templateFunction: require("./_github/workflows/automerge-dependabot.yml") },
 	{ name: "_github/workflows/test-and-release.yml.ts", templateFunction: require("./_github/workflows/test-and-release.yml") },
 	{ name: "_gitignore.ts", templateFunction: require("./_gitignore") },
 	{ name: "_prettierignore.ts", templateFunction: require("./_prettierignore") },

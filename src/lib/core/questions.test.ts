@@ -80,7 +80,7 @@ describe("questions/nodeVersion", () => {
 	const nodeVersionQuestion = questions.find(q => q.name === "nodeVersion")!;
 
 	it("should only offer Node.js 22 and newer", () => {
-		expect((nodeVersionQuestion as any).choices).to.deep.equal(["22", "24"]);
+		expect((nodeVersionQuestion as any).choices).to.deep.equal(["22", "24", "26"]);
 		expect(nodeVersionQuestion.initial).to.equal("22");
 	});
 
