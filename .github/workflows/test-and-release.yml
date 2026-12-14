@@ -138,8 +138,8 @@ jobs:
                   prerelease: ${{ contains(steps.extract_release.outputs.VERSION, '-') }}
                   body: ${{ steps.extract_release.outputs.BODY }}
 
-            - name: Update ioBroker.template repo
+            - name: Update ioBroker.example repo (the generated templates)
               run: bash .github/update_templates.sh
               env:
-                  # A token with write access to contents and pull requests of ioBroker/ioBroker.template
+                  # A token with write access to contents and pull requests of ioBroker/ioBroker.example
                   GITHUB_TOKEN: ${{ secrets.TEMPLATE_REPO_TOKEN }}
