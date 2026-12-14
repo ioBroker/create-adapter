@@ -5,7 +5,7 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
-## __WORK IN PROGRESS__
+## 4.1.1 (2026-12-14)
 
 - (@GermanBluefox) Fix: the creator asks again for the dev-server admin port. Since 3.0.0 the question was skipped, so the CLI ran `dev-server setup --adminPort undefined` and the README showed `http://localhost:undefined/`
 
