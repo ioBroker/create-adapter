@@ -7,6 +7,7 @@
 -->
 ## __WORK IN PROGRESS__
 
+- (@GermanBluefox) Generate `AGENTS.md` with the ioBroker rules for AI coding agents (naming, objects and state roles, adapter lifecycle, jsonConfig/React admin, translations, tests, repository checker, what an agent must never do), tailored to the answers, and a `CLAUDE.md` that imports it · [Migration guide](docs/updates/20261214_agents_md.md)
 - (@GermanBluefox) Generated adapters pass the current ioBroker repository checker: Node.js 26 in the test matrix and as minimum version option, `testing-action-check@v2`, adapter tests after the checks, Dependabot with cron schedule, cooldown and entries for `src-admin`/`src-widgets`, the new auto-merge action, admin >= 7.6.20 and the keyword `ioBroker`. The Sentry options of the deploy step are commented out until a token is configured · [Migration guide](docs/updates/20261214_repochecker_compliance.md)
 - (@GermanBluefox) Fix the debug log of the config options in the generated `main.ts`/`main.js`: it printed `${this.config.option1}` literally instead of the value
 

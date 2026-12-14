@@ -75,13 +75,14 @@ Besides all environment variables mentioned above under "Options" the following 
     -   Settings page
     -   An extra tab (optional)
     -   Custom datapoint-specific options (optional)
--   [React](https://reactjs.org/) as an alternative to plain HTML+CSS for the admin and extra tab UI, based on [`@iobroker/adapter-react`](https://github.com/ioBroker/adapter-react/)
+-   [React](https://react.dev/) as an alternative to jsonConfig or plain HTML+CSS for the admin and extra tab UI, based on [`@iobroker/gui-components`](https://github.com/ioBroker/gui-components) and MUI
 -   Predefined settings page for the admin UI
 -   Choice of an OpenSource license and automatic creation of the license file
 -   Built-in component tests using `mocha`, `chai` (with `chai-as-promised`) and `sinon` (with `sinon-chai`) for:
     -   Correctly defined package files
     -   and your own tests...
 -   Automated testing using Github Actions, including a script for semantic release of new versions
+-   `AGENTS.md` with the ioBroker rules for AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor, ...), tailored to the generated project, and a `CLAUDE.md` that imports it
 
 ## Developing
 
