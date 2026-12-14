@@ -19,7 +19,7 @@ const templateFunction: TemplateFunction = answers => {
 	const ltsNodeVersion = `${minNodeVersion}.x`;
 
 	// Filter test versions to only include versions >= the minimum version
-	const allTestVersions = ["22.x", "24.x"];
+	const allTestVersions = ["22.x", "24.x", "26.x"];
 	const minVersionNumber = parseInt(minNodeVersion, 10);
 	const adapterTestVersions = allTestVersions.filter(version => {
 		const versionNumber = parseInt(version.split(".")[0], 10);
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: ioBroker/testing-action-check@v1
+      - uses: ioBroker/testing-action-check@v2
         with:
           node-version: '${ltsNodeVersion}'
           # Uncomment the following line if your adapter cannot be installed using 'npm ci'
@@ -82,6 +82,8 @@ ${
 	isAdapter
 		? `  # Runs adapter tests on all supported node versions and OSes
   adapter-tests:
+    needs: [check-and-lint]
+
     if: contains(github.event.head_commit.message, '[skip ci]') == false
 
     runs-on: \${{ matrix.os }}
@@ -148,13 +150,13 @@ ${escapeDeploy(
           # To enable create a API-Token in Sentry (User settings, API keys)
           # Enter this token as a GitHub secret (with name SENTRY_AUTH_TOKEN) in the repository options
           # Then uncomment and customize the following block:
-          sentry: true
-          sentry-token: \${{ secrets.SENTRY_AUTH_TOKEN }}
-          sentry-project: "iobroker-${adapterName}"
-          sentry-version-prefix: "iobroker.${adapterName}"${
+          # sentry: true
+          # sentry-token: \${{ secrets.SENTRY_AUTH_TOKEN }}
+          # sentry-project: "iobroker-${adapterName}"
+          # sentry-version-prefix: "iobroker.${adapterName}"${
 				sourcemapPaths.length
 					? `
-          sentry-sourcemap-paths: "${sourcemapPaths.join(" ")}"`
+          # sentry-sourcemap-paths: "${sourcemapPaths.join(" ")}"`
 					: ""
 			}
           # If your sentry project is linked to a GitHub repository, you can enable the following option

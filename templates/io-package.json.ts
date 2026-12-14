@@ -179,7 +179,7 @@ export = (async answers => {
 			${isWidget && widgetIsMainFunction ? `"vis-2",` : ""}
 		],
 		"globalDependencies": [
-			${isAdapter ? `{ "admin": ">=7.0.23" },` : ""}
+			${isAdapter ? `{ "admin": ">=7.6.20" },` : ""}
 		],
 	},
 	"native": ${JSON.stringify(adapterSettings)},

@@ -5,6 +5,10 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) Generated adapters pass the current ioBroker repository checker: Node.js 26 in the test matrix and as minimum version option, `testing-action-check@v2`, adapter tests after the checks, Dependabot with cron schedule, cooldown and entries for `src-admin`/`src-widgets`, the new auto-merge action, admin >= 7.6.20 and the keyword `ioBroker`. The Sentry options of the deploy step are commented out until a token is configured · [Migration guide](docs/updates/20261214_repochecker_compliance.md)
+
 ## 4.0.0 (2026-12-14)
 
 - IMPORTANT: The adapter creator requires Node.js 22.x or newer to run!
