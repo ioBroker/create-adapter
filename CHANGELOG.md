@@ -5,7 +5,7 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
-## __WORK IN PROGRESS__
+## 4.0.0 (2026-12-14)
 
 - IMPORTANT: The adapter creator requires Node.js 22.x or newer to run!
 - (@GermanBluefox) BREAKING: Remove Node.js 20 as a supported version. Generated adapters require Node.js 22 or newer, which js-controller 8, `@iobroker/testing` 6 and vis-2 need · [Migration guide](docs/updates/20261213_remove_nodejs20_support.md)
