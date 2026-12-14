@@ -1,24 +1,31 @@
+# Dependabot configuration
+# Reference: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: monthly
-      day: 21
-      time: "00:05"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+      interval: "cron"
+      cronjob: "1 1 21 * *"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 15
     assignees:
       - AlCalzone
     versioning-strategy: increase
+    # Wait a week before updating to new versions, security updates are not delayed
+    cooldown:
+      default-days: 7
+    ignore:
+      # @types/node must match the minimum supported Node.js version
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
-      day: 21
-      time: "00:05"
-      timezone: Europe/Berlin
-    open-pull-requests-limit: 5
+      interval: "cron"
+      cronjob: "1 1 21 * *"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 15
     assignees:
       - AlCalzone
