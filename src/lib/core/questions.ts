@@ -67,6 +67,10 @@ export function testCondition(condition: Condition | Condition[] | undefined, an
 
 	function testSingleCondition(cond: Condition): boolean {
 		if ("value" in cond) {
+			// An array of values means that the answer must be one of them
+			if (isArray(cond.value)) {
+				return cond.value.includes(answers[cond.name]);
+			}
 			return answers[cond.name] === cond.value;
 		} else if ("contains" in cond) {
 			return answers[cond.name] && (answers[cond.name] as AnswerValue[]).indexOf(cond.contains) > -1;

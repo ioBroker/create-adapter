@@ -5,6 +5,10 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) Fix: the creator asks again for the dev-server admin port. Since 3.0.0 the question was skipped, so the CLI ran `dev-server setup --adminPort undefined` and the README showed `http://localhost:undefined/`
+
 ## 4.1.0 (2026-12-14)
 
 - (@GermanBluefox) Generate `AGENTS.md` with the ioBroker rules for AI coding agents (naming, objects and state roles, adapter lifecycle, jsonConfig/React admin, translations, tests, repository checker, what an agent must never do), tailored to the answers, and a `CLAUDE.md` that imports it · [Migration guide](docs/updates/20261214_agents_md.md)

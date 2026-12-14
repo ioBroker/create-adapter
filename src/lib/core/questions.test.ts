@@ -23,6 +23,21 @@ describe("questions/testCondition()", () => {
 		testCondition({ name: "prop", value: "bar" }, { prop: "foo" }).should.equal(false);
 	});
 
+	it(`for a "value" condition with an array, it should return whether the answer is one of the values`, () => {
+		testCondition({ name: "prop", value: ["foo", "bar"] }, { prop: "foo" }).should.equal(true);
+		testCondition({ name: "prop", value: ["foo", "bar"] }, { prop: "bar" }).should.equal(true);
+
+		testCondition({ name: "prop", value: ["foo", "bar"] }, { prop: "baz" }).should.equal(false);
+		testCondition({ name: "prop", value: ["foo", "bar"] }, {}).should.equal(false);
+	});
+
+	it(`the dev-server port is asked when dev-server is installed globally or locally`, () => {
+		const portQuestion = questions.find(q => q.name === "devServerPort")!;
+		testCondition(portQuestion.condition, { devServer: "global" }).should.equal(true);
+		testCondition(portQuestion.condition, { devServer: "local" }).should.equal(true);
+		testCondition(portQuestion.condition, { devServer: "no" }).should.equal(false);
+	});
+
 	it(`for a "contains" condition, it should return whether the answer array contains the desired value`, () => {
 		testCondition({ name: "prop", contains: "foo" }, { prop: ["bar", "foo"] }).should.equal(true);
 
