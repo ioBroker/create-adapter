@@ -22,7 +22,7 @@ void (async () => {
 			data: {
 				title: `Update templates to creator version v${process.env.OWN_VERSION}`,
 				body: `This PR updates the templates to the latest version of @ioBroker/create-adapter.`,
-				head: `AlCalzone:${process.env.BRANCH_NAME}`,
+				head: process.env.BRANCH_NAME,
 				base: "master",
 			},
 		});
@@ -45,7 +45,7 @@ ${JSON.stringify(createPrResponse.data, null, 4)}`),
 		...options,
 		url: `https://api.github.com/repos/ioBroker/ioBroker.template/issues/${issueNumber}/assignees`,
 		data: {
-			assignees: ["AlCalzone", "Apollon77"],
+			assignees: ["GermanBluefox"],
 		},
 	});
 	console.log(`Assigned the PR`);
