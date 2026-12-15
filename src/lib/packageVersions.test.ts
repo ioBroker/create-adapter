@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import proxyquireModule from "proxyquire";
-import { stub } from "sinon";
+import type { SinonFakeTimers } from "sinon";
+import { stub, useFakeTimers } from "sinon";
 import { getPackageName, getVersionSpecifier } from "./packageVersions";
 
 const axiosMock = stub();
@@ -282,5 +283,69 @@ describe("packageVersions/fetchPackageReferenceVersion()", () => {
 
 		// cases for exact version (no prefix)
 		await fetchPackageVersion(`${getRandomPackageName()}@1.2.4`).should.become("1.2.4");
+	});
+});
+
+describe("packageVersions/retries", () => {
+	let clock: SinonFakeTimers;
+
+	function axiosError(status?: number): Error {
+		return Object.assign(
+			new Error(status ? `Request failed with status code ${status}` : "timeout of 5000ms exceeded"),
+			{
+				isAxiosError: true,
+				response: status ? { status } : undefined,
+			},
+		);
+	}
+
+	beforeEach(() => {
+		axiosMock.reset();
+		resetProcessEnv();
+		clock = useFakeTimers({ toFake: ["setTimeout"] });
+	});
+
+	afterEach(() => {
+		clock.restore();
+	});
+
+	it("retries a request that got no response (e.g. a timeout) and returns the version", async () => {
+		axiosMock.onCall(0).rejects(axiosError());
+		axiosMock.onCall(1).resolves({ status: 200, data: { latest: "1.2.3" } });
+
+		const promise = fetchPackageVersion(getRandomPackageName());
+		await clock.tickAsync(5000);
+		await promise.should.become("1.2.3");
+		axiosMock.should.have.been.calledTwice;
+	});
+
+	it("retries a request that was rate limited (429) or failed on the server (5xx)", async () => {
+		axiosMock.onCall(0).rejects(axiosError(429));
+		axiosMock.onCall(1).rejects(axiosError(503));
+		axiosMock.onCall(2).resolves({ status: 200, data: { versions: { "1.0.0": null, "1.4.2": null } } });
+
+		const promise = fetchPackageVersion(`${getRandomPackageName()}@1`);
+		await clock.tickAsync(5000);
+		await promise.should.become("1.4.2");
+		axiosMock.should.have.been.calledThrice;
+	});
+
+	it("does not retry a request that the registry answered with a client error like 404", async () => {
+		axiosMock.rejects(axiosError(404));
+
+		// no retry, so no waiting either: the error comes without advancing the clock
+		await fetchPackageVersion(getRandomPackageName()).should.be.rejectedWith("404");
+		axiosMock.should.have.been.calledOnce;
+	});
+
+	it("gives up after three attempts and throws the last error", async () => {
+		axiosMock.rejects(axiosError(503));
+
+		const promise = fetchPackageVersion(getRandomPackageName());
+		// avoid an unhandled rejection while the clock is advanced
+		promise.catch(() => {});
+		await clock.tickAsync(5000);
+		await promise.should.be.rejectedWith("503");
+		axiosMock.should.have.been.calledThrice;
 	});
 });

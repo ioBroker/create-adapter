@@ -429,7 +429,11 @@ if (process.env.TEST_STARTUP) {
 	const files = await createFiles(answers);
 
 	await setupProject_CLI(answers, files);
-})().catch(error => console.error(error));
+})().catch(e => {
+	console.error(e);
+	// Otherwise the process ends with exit code 0 and callers (scripts, CI) think the adapter was created
+	process.exit(1);
+});
 
 process.on("exit", () => {
 	if (fs.pathExistsSync("npm-debug.log")) {
