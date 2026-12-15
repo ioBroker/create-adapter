@@ -14,6 +14,8 @@ Command line utility to quickly create a new adapter or VIS widget for [ioBroker
 ![Changelog](https://img.shields.io/badge/read-Changelog-blue.svg)
 ](CHANGELOG.md)
 
+Nothing to install: the [web version](https://iobroker.github.io/create-adapter/) asks the same questions and creates the same files, right in your browser.
+
 ## Prerequisites
 
 Any computer with Node.js in version 22 or higher and npm 10 or higher. Note that the created adapters or ioBroker itself may have different requirements.
@@ -50,6 +52,12 @@ All CLI options can also be [provided as environment variables](https://yargs.js
 Besides all environment variables mentioned above under "Options" the following variables change the behavior of the application:
 
 -   `GOOGLE_APPLICATION_CREDENTIALS` - if this is pointing to a valid JSON file, the Google API v3 will be used for translations, make sure that the credentials are allowed to use the Google Translation API. Check [the documentation](https://cloud.google.com/translate/docs/setup) for more details.
+
+### In the browser
+
+Open **https://iobroker.github.io/create-adapter/**, answer the questions and download the adapter or widget as a zip file. Only a current browser is needed. create-adapter runs in the browser itself. It only contacts the npm registry (current package versions) and Google Translate (translations of the adapter settings), just like the command line version.
+
+The page is built from the same sources and published on GitHub Pages with every release, see [`web/`](web/README.md).
 
 ## Features
 
