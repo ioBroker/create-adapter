@@ -10,7 +10,8 @@
 		"build": "npm run build:generator && tsc --noEmit && vite build",
 		"preview": "vite preview",
 		"typecheck": "tsc --noEmit",
-		"test:parity": "node generator/build.mjs && node test/parity.mjs"
+		"test:parity": "node generator/build.mjs && node test/parity.mjs",
+		"test:e2e": "node test/ui-e2e.mjs"
 	},
 	"dependencies": {
 		"@emotion/react": "^11.14.0",

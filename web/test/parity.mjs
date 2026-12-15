@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { findChrome } from "./chrome.mjs";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rootDir = path.resolve(webDir, "..");
@@ -44,14 +45,7 @@ const server = createServer((req, res) => {
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const baseUrl = `http://127.0.0.1:${server.address().port}/`;
 
-const chromePaths = [
-	process.env.CHROME_PATH,
-	"C:/Program Files/Google/Chrome/Application/chrome.exe",
-	"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-	"/usr/bin/google-chrome",
-	"/usr/bin/chromium",
-].filter(Boolean);
-const browser = await chromium.launch({ executablePath: chromePaths.find(p => existsSync(p)), headless: true });
+const browser = await chromium.launch({ executablePath: findChrome(), headless: true });
 const page = await browser.newPage();
 const pageErrors = [];
 page.on("pageerror", e => pageErrors.push(e.message));

@@ -22,7 +22,12 @@ npm ci
 npm run dev          # builds the generator, starts Vite
 npm run build        # generator + type check + page in dist/
 npm run test:parity  # creates the files for all answer sets of the baseline tests in Node.js and in Chrome and compares them
-node test/ui-e2e.mjs # after "npm run build": goes through the wizard in Chrome and checks the downloaded zip
+npm run test:e2e     # after "npm run build": goes through the wizard in Chrome and checks the downloaded zip
+node test/network-check.mjs  # creates one adapter with real translations and reports what was downloaded
 ```
 
-The tests need Chrome or Edge (`CHROME_PATH` if it is not found).
+The tests need Chrome or Edge (`CHROME_PATH` if it is not found). `test:e2e` answers the translation requests itself; `node test/ui-e2e.mjs --real-translations` uses Google Translate.
+
+## Publishing
+
+The workflow `.github/workflows/web-creator.yml` builds the page and runs both tests for every pull request and push to master. It publishes the page on GitHub Pages with every release (the commit `chore: release vX.Y.Z` of the release script) or when it is started by hand (Actions → Web creator → Run workflow). This needs GitHub Pages with the source "GitHub Actions" (Settings → Pages).

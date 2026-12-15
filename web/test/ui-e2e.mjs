@@ -1,16 +1,19 @@
 // End-to-end test of the built page (dist/): answers in the wizard, "Create", check the downloaded zip.
-// Run "npm run build" first.
+// Run "npm run build" first. Google Translate is replaced by "[<language>] <text>", so the test does not depend on it;
+// with --real-translations the texts are really translated.
 import { unzipSync, strFromU8 } from "fflate";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { findChrome } from "./chrome.mjs";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(webDir, "dist");
 const outDir = path.join(webDir, "test/out");
 mkdirSync(outDir, { recursive: true });
+const realTranslations = process.argv.includes("--real-translations");
 
 // Serve dist/ below a sub path, as GitHub Pages does for https://iobroker.github.io/create-adapter/
 const base = "/create-adapter/";
@@ -56,7 +59,7 @@ const answers = {
 };
 
 const browser = await chromium.launch({
-	executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
+	executablePath: findChrome(),
 	headless: true,
 });
 const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
@@ -66,6 +69,18 @@ await context.addInitScript(stored => {
 		sessionStorage.setItem("seeded", "1");
 	}
 }, answers);
+if (!realTranslations) {
+	// Answer like the endpoint of Google Translate that create-adapter uses
+	await context.route("https://translate.googleapis.com/**", route => {
+		const url = new URL(route.request().url());
+		const text = url.searchParams.get("q");
+		return route.fulfill({
+			contentType: "application/json",
+			headers: { "Access-Control-Allow-Origin": "*" },
+			body: JSON.stringify([[[`[${url.searchParams.get("tl")}] ${text}`, text]]]),
+		});
+	});
+}
 const page = await context.newPage();
 const consoleErrors = [];
 page.on("pageerror", e => consoleErrors.push(e.message));
@@ -111,3 +126,29 @@ console.log(`has src/main.ts: ${names.includes("src/main.ts")}, src-admin: ${nam
 if (consoleErrors.length) {
 	console.log(`console errors:\n  ${consoleErrors.join("\n  ")}`);
 }
+
+const problems = [];
+const check = (ok, message) => ok || problems.push(message);
+for (const name of ["package.json", "io-package.json", "README.md", "LICENSE", "src/main.ts", "src-admin/src/App.tsx"]) {
+	check(names.includes(name), `${name} is missing`);
+}
+check(ioPackage.common.name === "browser-made", `io-package.json: common.name is "${ioPackage.common.name}"`);
+check(
+	JSON.stringify(ioPackage.native) === JSON.stringify({ pollInterval: 60, host: "" }),
+	`io-package.json: native is ${JSON.stringify(ioPackage.native)}`,
+);
+check(
+	realTranslations
+		? de["Poll interval in seconds"] && de["Poll interval in seconds"] !== "Poll interval in seconds"
+		: de["Poll interval in seconds"] === "[de] Poll interval in seconds",
+	`src-admin/src/i18n/de.json: "Poll interval in seconds" is ${JSON.stringify(de["Poll interval in seconds"])}`,
+);
+check(loaded.some(p => p.endsWith("/create-adapter/generator/generator.js")), "the generator was not loaded from below the sub path");
+// The only expected error: the wizard asks the npm registry whether the adapter name is taken (404 = free)
+const unexpectedErrors = consoleErrors.filter(e => !e.includes("registry.npmjs.org/iobroker.browser-made"));
+check(!unexpectedErrors.length, `unexpected errors in the browser console:\n    ${unexpectedErrors.join("\n    ")}`);
+if (problems.length) {
+	console.log(`FAILED:\n  ${problems.join("\n  ")}`);
+	process.exit(1);
+}
+console.log("OK");
