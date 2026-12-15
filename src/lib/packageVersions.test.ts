@@ -27,7 +27,7 @@ function returnVersions(versions: string[]) {
 function returnVersion(version: string) {
 	axiosMock.resolves({
 		status: 200,
-		data: { latest: version },
+		data: { version },
 	});
 }
 function returnStatus(status: number) {
@@ -143,7 +143,7 @@ describe("packageVersions/fetchPackageVersion(latest)", () => {
 
 		axiosMock.should.have.been.called;
 		expect(axiosMock.getCall(0).args[0]).to.be.an("object");
-		expect(axiosMock.getCall(0).args[0].url).to.include("/-/package/");
+		expect(axiosMock.getCall(0).args[0].url).to.match(/\/latest$/);
 		expect(axiosMock.getCall(0).args[0].url).to.include(encodeURIComponent("bar-baz"));
 	});
 
@@ -248,7 +248,7 @@ describe("packageVersions/fetchPackageVersion(specific)", () => {
 
 		axiosMock.should.have.been.called;
 		expect(axiosMock.getCall(0).args[0]).to.be.an("object");
-		expect(axiosMock.getCall(0).args[0].url).to.not.include("/-/package/");
+		expect(axiosMock.getCall(0).args[0].url).to.not.match(/\/latest$/);
 		expect(axiosMock.getCall(0).args[0].url).to.include(encodeURIComponent("bar-baz"));
 	});
 });
@@ -311,7 +311,7 @@ describe("packageVersions/retries", () => {
 
 	it("retries a request that got no response (e.g. a timeout) and returns the version", async () => {
 		axiosMock.onCall(0).rejects(axiosError());
-		axiosMock.onCall(1).resolves({ status: 200, data: { latest: "1.2.3" } });
+		axiosMock.onCall(1).resolves({ status: 200, data: { version: "1.2.3" } });
 
 		const promise = fetchPackageVersion(getRandomPackageName());
 		await clock.tickAsync(5000);
