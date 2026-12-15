@@ -5,7 +5,7 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
-## __WORK IN PROGRESS__
+## 4.1.2 (2026-12-15)
 
 - (@GermanBluefox) Fix: the CLI ends with exit code 1 when the adapter cannot be created. Before, it only printed the error and ended with exit code 0, so scripts and CI went on without the adapter
 - (@GermanBluefox) Requests to the npm registry that fail temporarily (no response, rate limiting, server errors) are retried twice
