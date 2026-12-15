@@ -15,11 +15,11 @@
   "devDependencies": {
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/types": "^8.0.0",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "~6.0.3",
-    "vite": "^8.4.3"
+    "vite": "^8.4.4"
   },
   "scripts": {
     "start": "vite",
