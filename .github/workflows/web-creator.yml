@@ -1,0 +1,95 @@
+name: Web creator
+
+# Builds and tests the web version of the creator (web/) on every pull request and push to master.
+# The page is published on GitHub Pages with every release (the commit "chore: release vX.Y.Z" of the release script
+# on master) or when the workflow is started by hand.
+on:
+    push:
+        branches:
+            - master
+    pull_request: {}
+    workflow_dispatch: {}
+
+concurrency:
+    group: ${{ github.ref }}-web-creator
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        if: contains(github.event.head_commit.message, '[skip ci]') == false
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+
+            - name: Use Node.js 24.x
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24.x
+                  cache: "npm"
+                  cache-dependency-path: |
+                      package-lock.json
+                      web/package-lock.json
+
+            - name: Install the dependencies of create-adapter
+              run: npm ci
+
+            # The wizard uses the type declarations of create-adapter (build/core.d.ts)
+            - name: Compile create-adapter
+              run: npm run build
+
+            - name: Install the dependencies of the web creator
+              working-directory: web
+              run: npm ci
+
+            - name: Build the page
+              working-directory: web
+              run: npm run build
+
+            - name: Compare the files created in the browser with the files created in Node.js
+              working-directory: web
+              run: npm run test:parity
+              env:
+                  REQUEST_TIMEOUT: 20000
+
+            - name: Create an adapter with the built page
+              working-directory: web
+              run: npm run test:e2e
+
+            - name: Upload the screenshots and results of the tests
+              if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: web-creator-test-output
+                  path: web/test/out
+                  if-no-files-found: ignore
+
+            - name: Upload the page for GitHub Pages
+              if: github.event_name != 'pull_request'
+              uses: actions/upload-pages-artifact@v5
+              with:
+                  path: web/dist
+
+    deploy:
+        if: |
+            github.event_name == 'workflow_dispatch' ||
+            (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore: release v'))
+
+        needs: [build]
+
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - name: Publish the page on GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v5

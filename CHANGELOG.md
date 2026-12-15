@@ -5,6 +5,11 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) The latest version of a package is read from `https://registry.npmjs.org/<package>/latest` instead of `/-/package/<package>/dist-tags`. The result is the same, but only the new address may be read by web pages, which the web version of the creator needs
+- (@GermanBluefox) Web version of the creator in `web/`: create-adapter runs in the browser and the adapter is downloaded as a zip file, no server needed. It is built and tested with every change and published on GitHub Pages with every release
+
 ## 4.1.2 (2026-12-15)
 
 - (@GermanBluefox) Fix: the CLI ends with exit code 1 when the adapter cannot be created. Before, it only printed the error and ended with exit code 0, so scripts and CI went on without the adapter

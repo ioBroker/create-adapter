@@ -6,7 +6,8 @@ export default [
 
 	// Specify files to exclude from linting
 	{
-		ignores: ["build/", "test/baselines/", ".eslintrc.js", ".prettierrc.js", "node-modules/"],
+		// web/ (the web version of the creator) has its own build and type check
+		ignores: ["build/", "test/baselines/", ".eslintrc.js", ".prettierrc.js", "node-modules/", "web/"],
 	},
 
 	// Custom rules for this project

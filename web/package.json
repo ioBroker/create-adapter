@@ -1,0 +1,36 @@
+{
+	"name": "@iobroker/create-adapter-web",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Web version of the ioBroker adapter creator: create-adapter runs in the browser, no server needed",
+	"scripts": {
+		"build:generator": "node generator/build.mjs public/generator",
+		"dev": "npm run build:generator && vite",
+		"build": "npm run build:generator && tsc --noEmit && vite build",
+		"preview": "vite preview",
+		"typecheck": "tsc --noEmit",
+		"test:parity": "node generator/build.mjs && node test/parity.mjs",
+		"test:e2e": "node test/ui-e2e.mjs"
+	},
+	"dependencies": {
+		"@emotion/react": "^11.14.0",
+		"@emotion/styled": "^11.14.1",
+		"@mui/icons-material": "^9.6.0",
+		"@mui/material": "^9.6.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"buffer": "^6.0.3",
+		"esbuild": "^0.28.0",
+		"fflate": "^0.8.2",
+		"path-browserify": "^1.0.1",
+		"playwright-core": "^1.58.0",
+		"typescript": "~6.0.3",
+		"vite": "^8.4.2"
+	}
+}

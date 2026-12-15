@@ -127,7 +127,9 @@ async function fetchLatestPackageVersion(packageName: string, fallbackVersion?: 
 	}
 
 	const packageURIComponent = encodeURIComponent(packageName);
-	const url = `https://registry.npmjs.org/-/package/${packageURIComponent}/dist-tags`;
+	// The manifest of the version tagged "latest". Unlike /-/package/<name>/dist-tags, browsers may fetch it
+	// from other sites (CORS), which the web version of the creator needs
+	const url = `https://registry.npmjs.org/${packageURIComponent}/latest`;
 
 	let options: AxiosRequestConfig = { url, timeout: getRequestTimeout() };
 	// If an https-proxy is defined as an env variable, use it
@@ -140,7 +142,7 @@ async function fetchLatestPackageVersion(packageName: string, fallbackVersion?: 
 		}
 		throw new Error(`Failed to fetch the version for ${packageName} (${response.status})`);
 	}
-	const version = response.data.latest as string;
+	const version = response.data.version as string;
 	latestVersionCache.set(packageName, version);
 	return version;
 }
