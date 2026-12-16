@@ -5,7 +5,7 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
-## __WORK IN PROGRESS__
+## 4.2.0 (2026-12-16)
 
 - (@crunchip77) `AGENTS.md`: search for existing adapters before a new scaffold (USE / CONTRIBUTE / NEW), no history rewrites without request, `bind` vs. target `ip` in the config, replacing the `common.states` enum, checking translations after `npm run translate`, `DEVELOPMENT.md` and `docs/<lang>` for documentation and no installation from GitHub or `.tgz` in the README
 - (@GermanBluefox) The latest version of a package is read from `https://registry.npmjs.org/<package>/latest` instead of `/-/package/<package>/dist-tags`. The result is the same, but only the new address may be read by web pages, which the web version of the creator needs
