@@ -52,10 +52,30 @@ npx @iobroker/repochecker https://github.com/AlCalzone/ioBroker.hello-devcontain
 - Weaken checks to make them pass: no `eslint-disable`, `@ts-ignore`, `any` casts, skipped tests or changes of the CI workflow as a workaround. Fix the cause.
 - Rewrite or reformat code that is not part of the task.
 - Commit secrets: no API keys, passwords, tokens or personal data in code, tests, fixtures, logs or commits.
+- Rewrite git history with `git commit --amend`, rebase, or force-push. These can destroy commits on shared branches; only do them when the user explicitly asks for it in clear words.
 
 ## Before you add something new
 
-If the user asks for support of a device or a service, check first whether an ioBroker adapter for it already exists: the list of all adapters in [`sources-dist.json`](https://raw.githubusercontent.com/ioBroker/ioBroker.repositories/master/sources-dist.json), npm packages named `iobroker.<name>` and the [adapter requests](https://github.com/ioBroker/AdapterRequests/issues). Tell the user before duplicating an existing adapter; contributing to it is usually better.
+If the user asks for support of a device or a service, search first whether an ioBroker adapter for it already exists:
+
+- [`sources-dist.json`](https://raw.githubusercontent.com/ioBroker/ioBroker.repositories/master/sources-dist.json) (compare `meta` and `io-package.json` where useful)
+- npm packages named `iobroker.*`
+- GitHub repositories in the ioBroker org and [ioBroker Community Adapters](https://github.com/iobroker-community-adapters)
+- open and closed [adapter requests](https://github.com/ioBroker/AdapterRequests/issues)
+
+Summarize briefly for the user before you scaffold a new repository:
+
+```
+Search — device/API:
+Existing adapters:
+Recommendation: USE | CONTRIBUTE | NEW — because:
+```
+
+- **USE:** an existing adapter already fits; no new project.
+- **CONTRIBUTE:** fork the existing adapter repo and implement the missing feature or fix there. Do not start a second adapter for the same device without the user's confirmation.
+- **NEW:** only after the search and the user's agreement. Comment on or open an [adapter request](https://github.com/ioBroker/AdapterRequests/issues) (claim the work, add the repo link later).
+
+Do not create `io-package.json`, a GitHub repository, or a full project scaffold until the user has confirmed **USE**, **CONTRIBUTE**, or **NEW**.
 
 ## ioBroker rules
 
@@ -70,6 +90,7 @@ If the user asks for support of a device or a service, check first whether an io
 - Do not change `version` by hand.
 - Keep `common.dependencies` (`js-controller`) and `common.globalDependencies` (`admin`) as `>=` versions. Never add `iobroker.js-controller` or `@iobroker/plugin-sentry` as npm dependencies.
 - Every config option needs a default value in `native`. Passwords, tokens and API keys go into **both** `encryptedNative` and `protectedNative`; js-controller decrypts them into `this.config` automatically.
+- Naming: use `bind` and `v6bind` for the address the adapter listens on; use `ip` (or a similar name) for the **target** host or device the adapter connects to. Do not use `bind` for a remote IP.
 - Keep `common.connectionType`, `common.dataSource` and `common.tier` correct when the adapter changes.
 - Validate against the [io-package.json schema](https://raw.githubusercontent.com/ioBroker/ioBroker.js-controller/master/schemas/io-package.json).
 
@@ -78,6 +99,7 @@ If the user asks for support of a device or a service, check first whether an io
 - Structure: `device` > `channel` > `state`, `folder` for other grouping. Create the parent objects before their children. A state is always a leaf, never a parent.
 - Create objects once at startup with `setObjectNotExistsAsync()`, and use `extendObjectAsync()` to change parts of them. Do not use `setObject()` for existing objects, it overwrites what the user configured (custom settings, history, names). The functions `createState()`, `createChannel()` and `createDevice()` are deprecated.
 - Every state needs `common.name`, `common.type`, `common.role`, `common.read` and `common.write`, plus `unit`, `min`, `max` and `states` where they apply.
+- To replace the enum in `common.states` (allowed values for a state), call `extendObjectAsync()` with `common: { states: null }` first to clear the old list, then call `extendObjectAsync()` again with the new `states` object. Do not leave old keys merged with new ones.
 - Use the most specific [state role](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/stateroles.md), never the generic `state` when a specific role exists. `value.*`, `indicator.*` and `sensor.*` are read-only (`write: false`); `level.*` and `switch.*` are writable; `button` is write-only (`read: false`).
 - `ack`: values that come from the device or service are written with `ack: true`. A state change with `ack: false` is a command from the user or a script: in `onStateChange()` react only to `ack: false`, send the command, then write the confirmed value with `ack: true`.
 - Write a state only when its value changed, e.g. with `setStateChangedAsync()`.
@@ -106,8 +128,13 @@ If the user asks for support of a device or a service, check first whether an io
 
 ### Translations, README and documentation
 
-- ioBroker supports 11 languages: en, de, ru, pt, nl, fr, it, es, pl, uk, zh-cn. Write new texts in English and let `npm run translate` create the others; do not remove languages.
-- `README.md` is in English: what the adapter does, which devices or services it supports, the configuration and the most important states. Do not explain how to install from npm or GitHub, users install adapters through admin. Keep `## Changelog` and `## License` as the last sections.
+- ioBroker supports 11 languages: en, de, ru, pt, nl, fr, it, es, pl, uk, zh-cn. Write new texts in English and let `npm run translate` create the others; do not remove languages. You may also translate into all languages yourself; either way, every language file must be complete and not left in English by mistake.
+- `npm run translate` is not always complete. After running it, check the non-English files for leftover English and translate those strings yourself or fix them with the user's help.
+- If the repository has `docs/en`, `docs/de`, and similar folders, use them for extended documentation in those languages.
+- Put **developer** documentation (build from source, debugging, contributing) in `DEVELOPMENT.md`, not in `README.md`.
+- `README.md` is in English: what the adapter does, which devices or services it supports, the configuration and the most important states. Keep `## Changelog` and `## License` as the last sections.
+- Do not add installation instructions that use npm git URLs, GitHub checkouts, or release `.tgz` archives in any project documentation, especially not in `README.md`. End users install released adapters through ioBroker Admin or the CLI (`iob add <adapter-name>`).
+- If the README must mention installation at all, limit it to a short pointer to ioBroker Admin or `iob add <adapter-name>`.
 
 ### Dependencies
 

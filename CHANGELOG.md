@@ -7,6 +7,7 @@
 -->
 ## __WORK IN PROGRESS__
 
+- (@crunchip77) `AGENTS.md`: search for existing adapters before a new scaffold (USE / CONTRIBUTE / NEW), no history rewrites without request, `bind` vs. target `ip` in the config, replacing the `common.states` enum, checking translations after `npm run translate`, `DEVELOPMENT.md` and `docs/<lang>` for documentation and no installation from GitHub or `.tgz` in the README
 - (@GermanBluefox) The latest version of a package is read from `https://registry.npmjs.org/<package>/latest` instead of `/-/package/<package>/dist-tags`. The result is the same, but only the new address may be read by web pages, which the web version of the creator needs
 - (@GermanBluefox) Web version of the creator in `web/`: create-adapter runs in the browser and the adapter is downloaded as a zip file, no server needed. It is built and tested with every change and published on GitHub Pages with every release
 
