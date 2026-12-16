@@ -5,6 +5,10 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) Tests use `node:assert/strict` instead of chai: the generated `main.test.ts`/`main.test.js` asserts with `assert`, `test/mocha.setup.js` no longer loads chai, chai-as-promised and sinon-chai, and `AGENTS.md` tells agents not to use chai · [Migration guide](docs/updates/20261217_node_assert.md)
+
 ## 4.2.0 (2026-12-16)
 
 - (@crunchip77) `AGENTS.md`: search for existing adapters before a new scaffold (USE / CONTRIBUTE / NEW), no history rewrites without request, `bind` vs. target `ip` in the config, replacing the `common.states` enum, checking translations after `npm run translate`, `DEVELOPMENT.md` and `docs/<lang>` for documentation and no installation from GitHub or `.tgz` in the README
