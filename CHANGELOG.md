@@ -5,6 +5,10 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) `AGENTS.md`: confirm every command with `ack: true`, also one that the device rejects (the system health of admin reports commands without `ack` after 10 minutes), and the messages `getHealth` and `getStateUsages` next to `help`
+
 ## 4.2.1 (2026-12-17)
 
 - (@GermanBluefox) Build output is no longer committed: TypeScript adapters have `build/` in `.gitignore`, and adapters that are built (TypeScript, React admin UI, vis-2 widgets) get `common.nogit: true` in `io-package.json`, so they are installed from npm only. `AGENTS.md` tells agents not to commit build output · [Migration guide](docs/updates/20261217_nogit.md)
