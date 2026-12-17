@@ -8,6 +8,8 @@
 ## __WORK IN PROGRESS__
 
 - (@GermanBluefox) `AGENTS.md`: confirm every command with `ack: true`, also one that the device rejects (the system health of admin reports commands without `ack` after 10 minutes), and the messages `getHealth` and `getStateUsages` next to `help`
+- (@GermanBluefox) The test matrix of `.github/workflows/test-and-release.yml` no longer contains `macos-latest`: the repository checker requires only `ubuntu` and `windows` since version 5.24.5 · [Migration guide](docs/updates/20261217_no_macos.md)
+- (@GermanBluefox) Tests use `node:assert/strict` instead of chai: the generated `main.test.ts`/`main.test.js` asserts with `assert`, `test/mocha.setup.js` no longer loads chai, chai-as-promised and sinon-chai, and `AGENTS.md` tells agents not to use chai · [Migration guide](docs/updates/20261217_node_assert.md)
 
 ## 4.2.1 (2026-12-17)
 

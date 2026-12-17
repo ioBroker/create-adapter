@@ -1,16 +1,14 @@
 'use strict';
 
 /**
- * This is a dummy TypeScript test file using chai and mocha
+ * This is a dummy JavaScript test file using mocha and the assert module of Node.js
  *
  * It's automatically excluded from npm and its build output is excluded from both git and npm.
  * It is advised to test all your modules with accompanying *.test.js-files
  */
 
-// tslint:disable:no-unused-expression
-
-const { expect } = require('chai');
-// import { functionToTest } from "./moduleToTest";
+const assert = require('node:assert/strict');
+// const { functionToTest } = require("./moduleToTest");
 
 describe('module to test => function to test', () => {
 	// initializing logic
@@ -19,9 +17,9 @@ describe('module to test => function to test', () => {
 	it(`should return ${expected}`, () => {
 		const result = 5;
 		// assign result a value from functionToTest
-		expect(result).to.equal(expected);
-		// or using the should() syntax
-		result.should.equal(expected);
+		assert.equal(result, expected);
+		// compare objects and arrays with assert.deepEqual(),
+		// check promises with `await assert.rejects()` or `await assert.doesNotReject()`
 	});
 	// ... more tests => it
 });
