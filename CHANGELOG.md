@@ -7,6 +7,7 @@
 -->
 ## __WORK IN PROGRESS__
 
+- (@GermanBluefox) Fix: the unit tests of the adapter run in CI. The script is called `test:unit` instead of `test:js`/`test:ts`, because `ioBroker/testing-action-adapter` runs only `test:unit` and skipped the tests before. The glob of the TypeScript tests is quoted, so the shell on Linux no longer skips `src/main.test.ts` when there are tests in subfolders (#1307) · [Migration guide](docs/updates/20261217_unit_tests_in_ci.md)
 - (@GermanBluefox) `AGENTS.md`: confirm every command with `ack: true`, also one that the device rejects (the system health of admin reports commands without `ack` after 10 minutes), and the messages `getHealth` and `getStateUsages` next to `help`
 - (@GermanBluefox) The test matrix of `.github/workflows/test-and-release.yml` no longer contains `macos-latest`: the repository checker requires only `ubuntu` and `windows` since version 5.24.5 · [Migration guide](docs/updates/20261217_no_macos.md)
 - (@GermanBluefox) Tests use `node:assert/strict` instead of chai: the generated `main.test.ts`/`main.test.js` asserts with `assert`, `test/mocha.setup.js` no longer loads chai, chai-as-promised and sinon-chai, and `AGENTS.md` tells agents not to use chai · [Migration guide](docs/updates/20261217_node_assert.md)

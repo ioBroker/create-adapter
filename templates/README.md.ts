@@ -53,11 +53,8 @@ export = (answers => {
 	}
 
 	if (isAdapter) {
-		if (useTypeScript || useTSWithoutBuild) {
-			npmScripts["test:ts"] = "Executes the tests you defined in \`*.test.ts\` files.";
-		} else {
-			npmScripts["test:js"] = "Executes the tests you defined in \`*.test.js\` files.";
-		}
+		npmScripts["test:unit"] =
+			`Executes the tests you defined in \`*.test.${useTypeScript || useTSWithoutBuild ? "ts" : "js"}\` files.`;
 	}
 	npmScripts["test:package"] = "Ensures your \`package.json\` and \`io-package.json\` are valid.";
 	if (isAdapter) {

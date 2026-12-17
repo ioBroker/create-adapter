@@ -256,6 +256,17 @@ void (async () => {
 					hadError = true;
 				}
 			}
+			if (isAdapter) {
+				// ioBroker/testing-action-adapter runs this script in the CI of the adapter
+				console.log("running unit tests...");
+				try {
+					execSync(`npm run test:unit`, cmdOpts);
+				} catch (e) {
+					console.error(red(`Unit tests failed for template ${tplName}:`));
+					console.error((e as Error).message || e);
+					hadError = true;
+				}
+			}
 			console.log("running package tests...");
 			try {
 				execSync(`npm run test:package`, cmdOpts);
