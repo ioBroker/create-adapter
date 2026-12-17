@@ -106,7 +106,7 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 - Every state needs `common.name`, `common.type`, `common.role`, `common.read` and `common.write`, plus `unit`, `min`, `max` and `states` where they apply.
 - To replace the enum in `common.states` (allowed values for a state), call `extendObjectAsync()` with `common: { states: null }` first to clear the old list, then call `extendObjectAsync()` again with the new `states` object. Do not leave old keys merged with new ones.
 - Use the most specific [state role](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/stateroles.md), never the generic `state` when a specific role exists. `value.*`, `indicator.*` and `sensor.*` are read-only (`write: false`); `level.*` and `switch.*` are writable; `button` is write-only (`read: false`).
-- `ack`: values that come from the device or service are written with `ack: true`. A state change with `ack: false` is a command from the user or a script: in `onStateChange()` react only to `ack: false`, send the command, then write the confirmed value with `ack: true`.
+- `ack`: values that come from the device or service are written with `ack: true`. A state change with `ack: false` is a command from the user or a script: in `onStateChange()` react only to `ack: false`, send the command, then write the confirmed value with `ack: true`. Confirm every command, also one that the device rejects or cannot carry out: then write the value the device really has, with `ack: true`. The system health of admin reports a command of a device that is still without `ack` after 10 minutes as not confirmed.
 - Write a state only when its value changed, e.g. with `setStateChangedAsync()`.
 - When the adapter connects to a device or service, add the state `info.connection` (role `indicator.connected`) to `instanceObjects` in `io-package.json` and keep it up to date.
 - Delete the adapter's own objects that no longer exist on the device or service (`delObjectAsync(id, { recursive: true })`).
@@ -124,6 +124,8 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 - HTTP requests: use the built-in `fetch()`. Do not use the deprecated `request` package.
 - Files: store data in `utils.getAbsoluteInstanceDataDir(this)` or in the ioBroker file storage (`this.writeFileAsync()`). Never write into the adapter's own directory, it is replaced on every update.
 - When the adapter answers messages (`common.messagebox`), answer with `this.sendTo(obj.from, obj.command, result, obj.callback)` and implement the [`help` message for AI agents](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterhelp.md).
+- If the adapter knows of problems that admin cannot see in the objects and states (a license that expires, a login that the service rejects, a device that needs a firmware update), declare `common.supportedMessages.health` and answer the message [`getHealth`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterhealth.md). admin shows the findings on its page "System health".
+- If the adapter refers to states of other adapters in its configuration or its files (scripts, views, scenes, flows), declare `common.supportedMessages.stateUsages` and answer the message [`getStateUsages`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterstateusages.md), so admin can show where a state is used and warn before it is deleted.
 
 ### Admin UI
 
