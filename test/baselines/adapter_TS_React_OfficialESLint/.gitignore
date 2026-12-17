@@ -17,6 +17,9 @@ Thumbs.db
 admin/i18n/flat.txt
 admin/i18n/*/flat.txt
 
+# adapter code, built from src with "npm run build" (io-package.json: common.nogit)
+build/
+
 # admin UI, built from src-admin with "npm run build:react"
 admin/assets/
 admin/index_m.html
