@@ -8,6 +8,7 @@ Read this file completely before you change anything. ioBroker changes faster th
 
 - Language: TypeScript and React in `src-widgets/`.
 - Minimum Node.js version: 22. Do not use APIs that are newer.
+- Build output (`widgets/`, see `.gitignore`) is not in git, and `common.nogit` in `io-package.json` is `true`: users install the adapter from npm only, never from GitHub. Do not commit build output, and do not add a `prepare`, `install` or `postinstall` script that builds; the repository checker rejects those.
 
 | Path | Purpose |
 | --- | --- |

@@ -19,6 +19,9 @@ Read this file completely before you change anything. ioBroker changes faster th
 - Language: JavaScript (CommonJS)<!-- if typeChecking -->, type-checked with TypeScript and JSDoc comments<!-- endif -->.
 <!-- endif -->
 - Minimum Node.js version: {{minNodeVersion}}. Do not use APIs that are newer.
+<!-- if build -->
+- Build output (<!-- if typescript -->`build/`, <!-- endif --><!-- if reactAdmin -->the built admin UI in `admin/`, <!-- endif --><!-- if widgets -->`widgets/`, <!-- endif -->see `.gitignore`) is not in git, and `common.nogit` in `io-package.json` is `true`: users install the adapter from npm only, never from GitHub. Do not commit build output, and do not add a `prepare`, `install` or `postinstall` script that builds; the repository checker rejects those.
+<!-- endif -->
 
 | Path | Purpose |
 | --- | --- |

@@ -9,6 +9,10 @@
 
 - (@GermanBluefox) Tests use `node:assert/strict` instead of chai: the generated `main.test.ts`/`main.test.js` asserts with `assert`, `test/mocha.setup.js` no longer loads chai, chai-as-promised and sinon-chai, and `AGENTS.md` tells agents not to use chai · [Migration guide](docs/updates/20261217_node_assert.md)
 
+## 4.2.1 (2026-12-17)
+
+- (@GermanBluefox) Build output is no longer committed: TypeScript adapters have `build/` in `.gitignore`, and adapters that are built (TypeScript, React admin UI, vis-2 widgets) get `common.nogit: true` in `io-package.json`, so they are installed from npm only. `AGENTS.md` tells agents not to commit build output · [Migration guide](docs/updates/20261217_nogit.md)
+
 ## 4.2.0 (2026-12-16)
 
 - (@crunchip77) `AGENTS.md`: search for existing adapters before a new scaffold (USE / CONTRIBUTE / NEW), no history rewrites without request, `bind` vs. target `ip` in the config, replacing the `common.states` enum, checking translations after `npm run translate`, `DEVELOPMENT.md` and `docs/<lang>` for documentation and no installation from GitHub or `.tgz` in the README
