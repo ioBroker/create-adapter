@@ -63,6 +63,7 @@
 		"readme": "https://github.com/AlCalzone/ioBroker.test-widget/blob/main/README.md",
 		"loglevel": "info",
 		"tier": 3,
+		"nogit": true,
 		"visWidgets": {
 			"TestWidgetWidgets": {
 				"i18n": "component",

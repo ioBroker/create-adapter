@@ -63,6 +63,7 @@
 		"readme": "https://github.com/AlCalzone/ioBroker.test-adapter/blob/main/README.md",
 		"loglevel": "info",
 		"tier": 3,
+		"nogit": true,
 		"mode": "daemon",
 		"type": "storage",
 		"compact": true,

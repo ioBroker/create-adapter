@@ -8,6 +8,11 @@
 ## __WORK IN PROGRESS__
 
 - (@GermanBluefox) The test matrix of `.github/workflows/test-and-release.yml` no longer contains `macos-latest`: the repository checker requires only `ubuntu` and `windows` since version 5.24.5 · [Migration guide](docs/updates/20261217_no_macos.md)
+- (@GermanBluefox) Tests use `node:assert/strict` instead of chai: the generated `main.test.ts`/`main.test.js` asserts with `assert`, `test/mocha.setup.js` no longer loads chai, chai-as-promised and sinon-chai, and `AGENTS.md` tells agents not to use chai · [Migration guide](docs/updates/20261217_node_assert.md)
+
+## 4.2.1 (2026-12-17)
+
+- (@GermanBluefox) Build output is no longer committed: TypeScript adapters have `build/` in `.gitignore`, and adapters that are built (TypeScript, React admin UI, vis-2 widgets) get `common.nogit: true` in `io-package.json`, so they are installed from npm only. `AGENTS.md` tells agents not to commit build output · [Migration guide](docs/updates/20261217_nogit.md)
 
 ## 4.2.0 (2026-12-16)
 

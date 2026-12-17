@@ -8,6 +8,7 @@ Read this file completely before you change anything. ioBroker changes faster th
 
 - Language: TypeScript, compiled by `build-adapter` from `src/` into `build/`. Never edit `build/`.
 - Minimum Node.js version: 22. Do not use APIs that are newer.
+- Build output (`build/`, `widgets/`, see `.gitignore`) is not in git, and `common.nogit` in `io-package.json` is `true`: users install the adapter from npm only, never from GitHub. Do not commit build output, and do not add a `prepare`, `install` or `postinstall` script that builds; the repository checker rejects those.
 
 | Path | Purpose |
 | --- | --- |
@@ -152,7 +153,7 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 
 ### Tests
 
-- Unit tests are `*.test.ts` files next to the code (Mocha, Chai and Sinon from `@iobroker/testing`). Add tests for new logic.
+- Unit tests are `*.test.ts` files next to the code (Mocha from `@iobroker/testing`, assertions with `node:assert/strict`). Add tests for new logic. Do not use chai.
 - `test/integration.js` uses `@iobroker/testing` to start the adapter in a real js-controller; add checks for new features there when it is practical.
 - Tests never call real cloud services with real credentials: mock the network.
 

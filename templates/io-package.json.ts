@@ -4,6 +4,7 @@ import { licenses, type LicenseType } from "../src/lib/core/licenses";
 import type { AdapterSettings } from "../src/lib/core/questions";
 import { getDefaultAnswer, getIconName } from "../src/lib/core/questions";
 import type { TemplateFunction } from "../src/lib/createAdapter";
+import { getReactAdmin } from "../src/lib/guiProjects";
 import { getVisWidgetNames } from "../src/lib/visWidgets";
 
 export = (async answers => {
@@ -18,6 +19,8 @@ export = (async answers => {
 	const supportCustom = answers.adminFeatures && answers.adminFeatures.indexOf("custom") > -1;
 	const supportTab = answers.adminFeatures && answers.adminFeatures.indexOf("tab") > -1;
 	const defaultBranch = answers.defaultBranch || "main";
+	// Build output is not in git (see .gitignore), so the adapter cannot be installed from GitHub
+	const needsBuild = (isAdapter && answers.language === "TypeScript") || getReactAdmin(answers).any || isWidget;
 
 	const languages = ["en", "de", "ru", "pt", "nl", "fr", "it", "es", "pl", "uk", "zh-cn"];
 
@@ -99,6 +102,7 @@ export = (async answers => {
 		"readme": "https://github.com/${answers.authorGithub}/ioBroker.${answers.adapterName}/blob/${defaultBranch}/README.md",
 		"loglevel": "info",
 		"tier": 3,
+		${needsBuild ? `"nogit": true,` : ""}
 		${
 			isWidget
 				? `
