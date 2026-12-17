@@ -5,6 +5,10 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) The test matrix of `.github/workflows/test-and-release.yml` no longer contains `macos-latest`: the repository checker requires only `ubuntu` and `windows` since version 5.24.5 · [Migration guide](docs/updates/20261217_no_macos.md)
+
 ## 4.2.0 (2026-12-16)
 
 - (@crunchip77) `AGENTS.md`: search for existing adapters before a new scaffold (USE / CONTRIBUTE / NEW), no history rewrites without request, `bind` vs. target `ip` in the config, replacing the `common.states` enum, checking translations after `npm run translate`, `DEVELOPMENT.md` and `docs/<lang>` for documentation and no installation from GitHub or `.tgz` in the README

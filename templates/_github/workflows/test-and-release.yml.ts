@@ -26,7 +26,8 @@ const templateFunction: TemplateFunction = answers => {
 		return versionNumber >= minVersionNumber;
 	});
 
-	const adapterTestOS = ["ubuntu-latest", "windows-latest", "macos-latest"];
+	// The repository checker requires ubuntu and windows (macOS is no longer required since repochecker 5.24.5)
+	const adapterTestOS = ["ubuntu-latest", "windows-latest"];
 
 	const adapterName = answers.adapterName;
 
