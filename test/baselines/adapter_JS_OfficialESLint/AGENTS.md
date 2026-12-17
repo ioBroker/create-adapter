@@ -143,6 +143,7 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 ### Tests
 
 - Unit tests are `*.test.js` files next to the code (Mocha from `@iobroker/testing`, assertions with `node:assert/strict`). Add tests for new logic. Do not use chai.
+- `npm run test:unit` runs the unit tests. The CI runs only this script for them, so keep its name.
 - `test/integration.js` uses `@iobroker/testing` to start the adapter in a real js-controller; add checks for new features there when it is practical.
 - Tests never call real cloud services with real credentials: mock the network.
 

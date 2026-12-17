@@ -65,7 +65,7 @@ Several npm scripts are predefined for your convenience. You can run them using 
 | `build:react` | Compile the React admin UI in `src-admin` into `admin`. |
 | `watch:react` | Compile the React admin UI on every change directly into `admin`. |
 | `lint:react` | Runs `ESLint` for the React admin UI. |
-| `test:ts` | Executes the tests you defined in `*.test.ts` files. |
+| `test:unit` | Executes the tests you defined in `*.test.ts` files. |
 | `test:package` | Ensures your `package.json` and `io-package.json` are valid. |
 | `test:integration` | Tests the adapter startup with an actual instance of ioBroker. |
 | `test` | Performs a minimal test run on package files and your tests. |

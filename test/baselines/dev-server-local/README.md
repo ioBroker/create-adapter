@@ -60,7 +60,7 @@ Several npm scripts are predefined for your convenience. You can run them using 
 |-------------|-------------|
 | `build` | Compile the TypeScript sources. |
 | `watch` | Compile the TypeScript sources and watch for changes. |
-| `test:ts` | Executes the tests you defined in `*.test.ts` files. |
+| `test:unit` | Executes the tests you defined in `*.test.ts` files. |
 | `test:package` | Ensures your `package.json` and `io-package.json` are valid. |
 | `test:integration` | Tests the adapter startup with an actual instance of ioBroker. |
 | `test` | Performs a minimal test run on package files and your tests. |

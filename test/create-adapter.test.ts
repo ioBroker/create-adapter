@@ -742,5 +742,24 @@ describe("adapter creation =>", () => {
 				}
 			});
 		});
+
+		describe("Unit test script", () => {
+			it("is called test:unit, because ioBroker/testing-action-adapter runs only this script in CI", async () => {
+				const languages: Answers["language"][] = ["JavaScript", "TypeScript", "TypeScript (without build)"];
+				for (const language of languages) {
+					const files = await createAdapter({ ...baseAnswers, language });
+					const packageJson = files.find(f => f.name === "package.json");
+					if (!packageJson) {
+						throw new Error(`package.json not found for ${language}`);
+					}
+					const scripts = JSON.parse(packageJson.content as string).scripts as Record<string, string>;
+
+					scripts.should.have.property("test:unit").that.includes("mocha --config test/mocharc.custom.json");
+					scripts.should.not.have.property("test:js");
+					scripts.should.not.have.property("test:ts");
+					scripts.test.should.equal("npm run test:unit && npm run test:package", language);
+				}
+			});
+		});
 	});
 });

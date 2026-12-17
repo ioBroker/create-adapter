@@ -191,8 +191,10 @@ const templateFunction: TemplateFunction = async answers => {
 			npmScripts["watch:ts"] = "build-adapter ts --watch";
 		}
 
+		// The unit tests are called test:unit, because ioBroker/testing-action-adapter runs only this script in CI.
+		// The glob is quoted, so mocha expands it and not the shell (sh does not know ** and would skip src/*.test.ts)
 		if (useTypeScript || useTSWithoutBuild) {
-			npmScripts["test:ts"] = "mocha --config test/mocharc.custom.json src/**/*.test.ts";
+			npmScripts["test:unit"] = `mocha --config test/mocharc.custom.json "src/**/*.test.ts"`;
 		} else {
 			// src-admin and src-widgets contain their own node_modules with the tests of some packages
 			const testJsExcludes = [
@@ -201,19 +203,19 @@ const templateFunction: TemplateFunction = async answers => {
 				...(useReact ? ["src-admin"] : []),
 				...(isWidget ? ["src-widgets"] : []),
 			].join("|");
-			npmScripts["test:js"] =
+			npmScripts["test:unit"] =
 				`mocha --config test/mocharc.custom.json "{!(${testJsExcludes})/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}"`;
 		}
 		npmScripts["test:package"] = "mocha test/package --exit";
 		npmScripts["test:integration"] = "mocha test/integration --exit";
-		npmScripts.test = `${useTypeScript || useTSWithoutBuild ? "npm run test:ts" : "npm run test:js"} && npm run test:package`;
+		npmScripts.test = "npm run test:unit && npm run test:package";
 
 		if (useTypeChecking && !useTSWithoutBuild) {
 			// The admin UI in src-admin is checked by its own build
 			npmScripts.check = `tsc --noEmit${useTypeScript ? "" : " -p tsconfig.check.json"}`;
 		}
 		if (useNyc && (useTypeScript || useTSWithoutBuild)) {
-			npmScripts.coverage = "nyc npm run test:ts";
+			npmScripts.coverage = "nyc npm run test:unit";
 		}
 		if (useESLint) {
 			// Both official and custom configs now use ESLint 9 flat config format

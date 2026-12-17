@@ -62,7 +62,7 @@ Several npm scripts are predefined for your convenience. You can run them using 
 | `watch` | Compile the TypeScript sources and watch for changes. |
 | `build:widgets` | Compile the vis-2 widgets in `src-widgets` into `widgets`. |
 | `lint:widgets` | Runs `ESLint` for the vis-2 widgets. |
-| `test:ts` | Executes the tests you defined in `*.test.ts` files. |
+| `test:unit` | Executes the tests you defined in `*.test.ts` files. |
 | `test:package` | Ensures your `package.json` and `io-package.json` are valid. |
 | `test:integration` | Tests the adapter startup with an actual instance of ioBroker. |
 | `test` | Performs a minimal test run on package files and your tests. |
