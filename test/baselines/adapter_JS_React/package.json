@@ -24,7 +24,7 @@
     "node": ">= 22"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3"
+    "@iobroker/adapter-core": "^3.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
