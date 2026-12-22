@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Created with @iobroker/create-adapter v4.1.2
+ * Created with @iobroker/create-adapter v4.3.0
  */
 
 // The adapter-core module gives you access to the core ioBroker functions
