@@ -33,7 +33,6 @@
     "@tsconfig/node22": "^22.0.8",
     "@types/iobroker": "npm:@iobroker/types@^8.0.2",
     "@types/node": "^22.20.8",
-    "rimraf": "^6.1.6",
     "source-map-support": "^0.5.21",
     "ts-node": "^10.9.2",
     "typescript": "~5.9.3"
@@ -48,10 +47,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "prebuild": "rimraf build",
+    "prebuild": "clean-dir build",
     "build": "build-adapter ts",
     "watch": "build-adapter ts --watch",
-    "prebuild:ts": "rimraf build",
+    "prebuild:ts": "clean-dir build",
     "build:ts": "build-adapter ts",
     "watch:ts": "build-adapter ts --watch",
     "test:unit": "mocha --config test/mocharc.custom.json \"src/**/*.test.ts\"",
