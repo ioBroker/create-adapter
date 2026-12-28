@@ -69,8 +69,6 @@ const templateFunction: TemplateFunction = async answers => {
 					// enhance testing through TS tools
 					"source-map-support",
 					"ts-node",
-					// to clean the build dir
-					"rimraf",
 				]
 			: []),
 		...(useTSWithoutBuild
@@ -183,10 +181,11 @@ const templateFunction: TemplateFunction = async answers => {
 			// TS-only mode: no build, just type checking
 			npmScripts.check = "tsc --noEmit";
 		} else if (useTypeScript) {
-			npmScripts.prebuild = `rimraf build`;
+			// clean-dir comes with @iobroker/adapter-dev
+			npmScripts.prebuild = "clean-dir build";
 			npmScripts.build = "build-adapter ts";
 			npmScripts.watch = "build-adapter ts --watch";
-			npmScripts["prebuild:ts"] = `rimraf build`;
+			npmScripts["prebuild:ts"] = "clean-dir build";
 			npmScripts["build:ts"] = "build-adapter ts";
 			npmScripts["watch:ts"] = "build-adapter ts --watch";
 		}

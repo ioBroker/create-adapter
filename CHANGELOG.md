@@ -5,6 +5,10 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@ticaki) TypeScript adapters clean the build directory with `clean-dir` of `@iobroker/adapter-dev` instead of `rimraf`, which is no longer a dependency of the created adapter · [Migration guide](docs/updates/20261228_clean_dir.md)
+
 ## 4.3.0 (2026-12-18)
 
 - (@GermanBluefox) Fix: the unit tests of the adapter run in CI. The script is called `test:unit` instead of `test:js`/`test:ts`, because `ioBroker/testing-action-adapter` runs only `test:unit` and skipped the tests before. The glob of the TypeScript tests is quoted, so the shell on Linux no longer skips `src/main.test.ts` when there are tests in subfolders (#1307) · [Migration guide](docs/updates/20261217_unit_tests_in_ci.md)
