@@ -8,7 +8,7 @@
 
 [![NPM](https://nodei.co/npm/iobroker.hello-devcontainer.png?downloads=true)](https://nodei.co/npm/iobroker.hello-devcontainer/)
 
-**Tests:** ![Test and Release](https://github.com/AlCalzone/ioBroker.hello-devcontainer/workflows/Test%20and%20Release/badge.svg)
+**Tests:** ![Test and Release](https://github.com/AlCalzone/ioBroker.hello-devcontainer/actions/workflows/test-and-release.yml/badge.svg?branch=main)
 
 ## hello-devcontainer adapter for ioBroker
 
