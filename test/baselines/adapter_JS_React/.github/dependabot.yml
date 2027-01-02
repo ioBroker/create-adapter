@@ -33,6 +33,10 @@ updates:
     # Wait a week before updating to new versions, security updates are not delayed
     cooldown:
       default-days: 7
+    ignore:
+      # typescript-eslint does not support a new major version of TypeScript at once, the update would fail
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"

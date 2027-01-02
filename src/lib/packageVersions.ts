@@ -3,8 +3,17 @@ import axios from "axios";
 import * as semver from "semver";
 import { applyHttpsProxy, getRequestTimeout } from "./tools";
 
-const allVersionsCache = new Map<string, string[]>();
-const latestVersionCache = new Map<string, string>();
+/** The part of the package.json of a published version that is used here */
+interface PackageManifest {
+	version: string;
+	peerDependencies?: Record<string, string>;
+}
+
+const allVersionsCache = new Map<string, PackageManifest[]>();
+const latestManifestCache = new Map<string, PackageManifest>();
+
+/** Packages whose minor versions contain breaking changes, so only patches may be installed automatically */
+const PACKAGES_WITH_BREAKING_MINORS = ["typescript"];
 
 /** How long to wait before each retry of a request to the npm registry that failed temporarily */
 const RETRY_DELAYS_MS = [1000, 3000];
@@ -75,13 +84,11 @@ export function getPackageName(packageNameAndVersion: string): string {
 }
 
 /**
- * Returns the latest version of an npm package
+ * Returns all published versions of an npm package
  *
  * @param packageName The npm package name
- * @param fallbackVersion The fallback version to return in case anything goes wrong. If this is set, no error is thrown.
  */
-
-async function fetchAllPackageVersions(packageName: string): Promise<string[]> {
+async function fetchAllPackageVersions(packageName: string): Promise<PackageManifest[]> {
 	if (allVersionsCache.has(packageName)) {
 		return allVersionsCache.get(packageName)!;
 	}
@@ -97,7 +104,9 @@ async function fetchAllPackageVersions(packageName: string): Promise<string[]> {
 	if (response.status !== 200) {
 		throw new Error(`Failed to fetch the versions for ${packageName} (${response.status})`);
 	}
-	const allVersions = Object.keys(response.data.versions);
+	const allVersions = Object.entries<Partial<PackageManifest> | null>(response.data.versions).map(
+		([version, manifest]) => ({ version, peerDependencies: manifest?.peerDependencies }),
+	);
 	allVersionsCache.set(packageName, allVersions);
 	return allVersions;
 }
@@ -108,7 +117,10 @@ async function fetchSpecificPackageVersion(packageNameAndVersion: string, fallba
 		const versionSpecifier = getVersionSpecifier(packageNameAndVersion)!;
 		const packageName = getPackageName(packageNameAndVersion);
 		const allVersions = await fetchAllPackageVersions(packageName);
-		const ret = semver.maxSatisfying(allVersions, versionSpecifier);
+		const ret = semver.maxSatisfying(
+			allVersions.map(({ version }) => version),
+			versionSpecifier,
+		);
 		if (!ret) {
 			throw new Error(`No version of ${packageName} found matching ${versionSpecifier}`);
 		}
@@ -121,9 +133,9 @@ async function fetchSpecificPackageVersion(packageNameAndVersion: string, fallba
 	}
 }
 
-async function fetchLatestPackageVersion(packageName: string, fallbackVersion?: string): Promise<string> {
-	if (latestVersionCache.has(packageName)) {
-		return latestVersionCache.get(packageName)!;
+async function fetchLatestManifest(packageName: string, fallbackVersion?: string): Promise<PackageManifest> {
+	if (latestManifestCache.has(packageName)) {
+		return latestManifestCache.get(packageName)!;
 	}
 
 	const packageURIComponent = encodeURIComponent(packageName);
@@ -138,13 +150,20 @@ async function fetchLatestPackageVersion(packageName: string, fallbackVersion?: 
 	const response = await requestWithRetry<any>(options);
 	if (response.status !== 200) {
 		if (fallbackVersion) {
-			return fallbackVersion;
+			return { version: fallbackVersion };
 		}
 		throw new Error(`Failed to fetch the version for ${packageName} (${response.status})`);
 	}
-	const version = response.data.version as string;
-	latestVersionCache.set(packageName, version);
-	return version;
+	const manifest: PackageManifest = {
+		version: response.data.version,
+		peerDependencies: response.data.peerDependencies,
+	};
+	latestManifestCache.set(packageName, manifest);
+	return manifest;
+}
+
+async function fetchLatestPackageVersion(packageName: string, fallbackVersion?: string): Promise<string> {
+	return (await fetchLatestManifest(packageName, fallbackVersion)).version;
 }
 
 /**
@@ -161,22 +180,71 @@ export async function fetchPackageVersion(packageName: string, fallbackVersion?:
 }
 
 /**
- * Returns the reference to the version of an npm package
+ * Returns the references to the newest versions of npm packages that fit together, sorted by the package name.
  *
- * @param packageName The npm package name (may include a version specifier like `abc@1.2.3`)
+ * This is the latest version of each package, unless another package does not support it yet according to its
+ * `peerDependencies`. Then it is the newest version that all of them support.
+ *
+ * @param packages The npm package names. A version specifier like in `abc@1` limits the version additionally
+ * @param supportedBy Packages that are not in the list, but must support the versions too, e.g. because
+ * one of the packages installs them
  */
-export async function fetchPackageReferenceVersion(packageName: string): Promise<string> {
-	if (hasVersionSpecifier(packageName)) {
-		const versionSpecifier = getVersionSpecifier(packageName)!;
-		const pureVersionSpec = versionSpecifier.replace(/^[\^~]/, "").trim();
-		const versionDepth = pureVersionSpec.replace(/^(0\.)+/, "").split(".").length;
-		const version = await fetchSpecificPackageVersion(packageName, pureVersionSpec);
-		if (versionSpecifier.charAt(0) === "^" || versionDepth <= 1) {
-			return `^${version}`;
-		} else if (versionSpecifier.charAt(0) === "~" || versionDepth == 2) {
-			return `~${version}`;
+export async function fetchPackageReferences(
+	packages: string[],
+	supportedBy: string[] = [],
+): Promise<Record<string, string>> {
+	// Limit package version downloads to 10 simultaneous connections
+	const { default: pLimit } = await import("p-limit");
+	const downloadLimiter = pLimit(10);
+	const fetchManifests = (names: string[]): Promise<PackageManifest[]> =>
+		Promise.all(names.map(name => downloadLimiter(() => fetchLatestManifest(name))));
+
+	const names = packages.map(getPackageName).sort();
+	const supporters = await fetchManifests(supportedBy);
+	const latest = await fetchManifests(names);
+	const selected = new Map(names.map((name, i) => [name, latest[i]]));
+
+	const getRanges = (name: string): string[] =>
+		[
+			...packages.filter(pkg => getPackageName(pkg) === name).map(getVersionSpecifier),
+			...[...supporters, ...selected.values()].map(({ peerDependencies }) => peerDependencies?.[name]),
+		].filter(range => range != undefined && semver.validRange(range) != null) as string[];
+	const fits = (version: string, ranges: string[]): boolean =>
+		ranges.every(range => semver.satisfies(version, range));
+
+	// An older version may have other peerDependencies, so check all packages again after every change.
+	// This comes to an end because the versions only get older
+	for (;;) {
+		const misfits = names.filter(name => !fits(selected.get(name)!.version, getRanges(name)));
+		if (!misfits.length) {
+			break;
 		}
-		return version;
+
+		let changed = false;
+		for (const name of misfits) {
+			const ranges = getRanges(name);
+			const older = (await fetchAllPackageVersions(name))
+				.filter(({ version }) => semver.lt(version, selected.get(name)!.version) && fits(version, ranges))
+				.sort((a, b) => semver.rcompare(a.version, b.version))[0];
+			if (older) {
+				selected.set(name, older);
+				changed = true;
+				break;
+			}
+		}
+		if (!changed) {
+			throw new Error(
+				`No version fits to the other packages: ${misfits
+					.map(name => `${name} (${getRanges(name).join(" and ")})`)
+					.join(", ")}`,
+			);
+		}
 	}
-	return `^${await fetchLatestPackageVersion(packageName, "0.0.0")}`;
+
+	return Object.fromEntries(
+		names.map(name => [
+			name,
+			`${PACKAGES_WITH_BREAKING_MINORS.includes(name) ? "~" : "^"}${selected.get(name)!.version}`,
+		]),
+	);
 }

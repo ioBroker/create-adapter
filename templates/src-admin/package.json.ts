@@ -1,7 +1,7 @@
 import * as JSON5 from "json5";
 import type { TemplateFunction } from "../../src/lib/createAdapter";
 import { getReactAdmin } from "../../src/lib/guiProjects";
-import { fetchPackageReferenceVersion, getPackageName } from "../../src/lib/packageVersions";
+import { fetchPackageReferences } from "../../src/lib/packageVersions";
 
 const templateFunction: TemplateFunction = async answers => {
 	const reactAdmin = getReactAdmin(answers);
@@ -11,19 +11,8 @@ const templateFunction: TemplateFunction = async answers => {
 
 	const useESLint = !!answers.tools?.includes("ESLint");
 
-	// Limit package version downloads to 10 simultaneous connections
-	const pLimit = await import("p-limit");
-	const downloadLimiter = pLimit.default(10);
-	const fetchVersions = (packages: string[]): Promise<string[]> =>
-		Promise.all(
-			packages
-				.sort()
-				.map(dep => async () => `"${getPackageName(dep)}": "${await fetchPackageReferenceVersion(dep)}"`)
-				.map(task => downloadLimiter(task)),
-		);
-
 	// The packages recommended by @iobroker/gui-components, which requires React 19 and MUI 9
-	const dependencies = await fetchVersions([
+	const dependencies = [
 		"@emotion/react",
 		"@emotion/styled",
 		"@iobroker/gui-components",
@@ -31,19 +20,23 @@ const templateFunction: TemplateFunction = async answers => {
 		"@mui/material",
 		"react",
 		"react-dom",
-	]);
-	const devDependencies = await fetchVersions([
+	];
+	const devDependencies = [
 		// Global typings of ioBroker, e.g. ioBroker.Languages
 		"@iobroker/types",
 		"@types/react",
 		"@types/react-dom",
 		"@vitejs/plugin-react",
-		// Checks the types before the build, is also used by the editor and the linter.
-		// typescript-eslint (used by @iobroker/eslint-config) supports TypeScript up to 6.0
-		"typescript@~6.0",
+		// Checks the types before the build, is also used by the editor and the linter
+		"typescript",
 		"vite",
 		...(useESLint ? ["@iobroker/eslint-config"] : []),
-	]);
+	];
+
+	// typescript-eslint (used by @iobroker/eslint-config) limits the version of TypeScript
+	const versions = await fetchPackageReferences([...dependencies, ...devDependencies], ["@typescript-eslint/parser"]);
+	const getVersions = (packages: string[]): string =>
+		JSON.stringify(Object.fromEntries(packages.sort().map(name => [name, versions[name]])));
 
 	const scripts: Record<string, string> = {
 		// Starts a development server on port 3000, which uses the admin instance at http://localhost:8081
@@ -60,8 +53,8 @@ const templateFunction: TemplateFunction = async answers => {
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
-	"dependencies": {${dependencies.join(",")}},
-	"devDependencies": {${devDependencies.join(",")}},
+	"dependencies": ${getVersions(dependencies)},
+	"devDependencies": ${getVersions(devDependencies)},
 	"scripts": ${JSON.stringify(scripts)},
 }`;
 	return JSON.stringify(JSON5.parse(template), null, 2);

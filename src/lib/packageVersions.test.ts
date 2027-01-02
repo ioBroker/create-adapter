@@ -7,7 +7,7 @@ import { getPackageName, getVersionSpecifier } from "./packageVersions";
 const axiosMock = stub();
 const proxyquire = proxyquireModule.noPreserveCache();
 
-const { fetchPackageVersion, fetchPackageReferenceVersion } = proxyquire<typeof import("./packageVersions")>(
+const { fetchPackageVersion, fetchPackageReferences } = proxyquire<typeof import("./packageVersions")>(
 	"./packageVersions",
 	{
 		axios: { request: axiosMock },
@@ -37,7 +37,7 @@ function getRandomPackageName() {
 	let ret = "";
 	const digits = "abcdefghijklmnopqrstuvwxyz-_0123456789";
 	while (ret.length < 8) {
-		const index = Math.round(Math.random() * digits.length);
+		const index = Math.floor(Math.random() * digits.length);
 		ret += digits[index];
 	}
 	return ret;
@@ -253,36 +253,120 @@ describe("packageVersions/fetchPackageVersion(specific)", () => {
 	});
 });
 
-describe("packageVersions/fetchPackageReferenceVersion()", () => {
-	const testVersions = ["0.1.5", "1.2.3", "1.3.5", "1.2.4", "1.1.1", "2.3.4"];
+describe("packageVersions/fetchPackageReferences()", () => {
+	type Registry = Record<string, { latest: string; versions: Record<string, Record<string, string>> }>;
+
+	/**
+	 * Simulates the npm registry. The names get a random suffix, because the results are cached
+	 *
+	 * @param registry The latest version and the peerDependencies of all versions by package name
+	 */
+	function returnRegistry(registry: Registry): (name: string) => string {
+		const suffix = `-${getRandomPackageName()}`;
+		const withSuffix = (peers: Record<string, string>): Record<string, string> =>
+			Object.fromEntries(Object.entries(peers).map(([name, range]) => [name + suffix, range]));
+		axiosMock.callsFake(({ url }: { url: string }) => {
+			const [, encodedName, tag] = /registry\.npmjs\.org\/([^/]+)(\/latest)?$/.exec(url)!;
+			const { latest, versions } = registry[decodeURIComponent(encodedName).replace(suffix, "")];
+			return Promise.resolve({
+				status: 200,
+				data: tag
+					? { version: latest, peerDependencies: withSuffix(versions[latest]) }
+					: {
+							versions: Object.fromEntries(
+								Object.entries(versions).map(([version, peers]) => [
+									version,
+									{ version, peerDependencies: withSuffix(peers) },
+								]),
+							),
+						},
+			});
+		});
+		return name => name + suffix;
+	}
 
 	beforeEach(() => {
 		axiosMock.reset();
 		resetProcessEnv();
 	});
 
-	it("for status codes other than 200, the requested version is returned", async () => {
-		returnStatus(403);
-		const version = "3.13.5";
-		await fetchPackageReferenceVersion(getRandomPackageNameAndVersion(version)).should.become(version);
+	it("uses the latest versions if they fit together, with one request per package", async () => {
+		const n = returnRegistry({
+			react: { latest: "19.3.1", versions: { "19.3.1": {}, "20.0.0-rc.1": {} } },
+			mui: { latest: "9.6.0", versions: { "9.6.0": { react: "^18.0.0 || ^19.0.0" } } },
+		});
+		await fetchPackageReferences([n("react"), n("mui")]).should.become({
+			[n("mui")]: "^9.6.0",
+			[n("react")]: "^19.3.1",
+		});
+		expect(axiosMock.callCount).to.equal(2);
 	});
 
-	it("if the status code is 200, the highest matching version is extracted from the response data", async () => {
-		returnVersions(testVersions);
+	it("uses the newest version that the other packages support", async () => {
+		const n = returnRegistry({
+			vite: { latest: "9.0.0", versions: { "7.1.0": {}, "8.3.0": {}, "8.4.6": {}, "9.0.0": {} } },
+			"@vitejs/plugin-react": { latest: "6.4.0", versions: { "6.4.0": { vite: "^8.0.0" } } },
+		});
+		await fetchPackageReferences([n("vite"), n("@vitejs/plugin-react")]).should.become({
+			[n("@vitejs/plugin-react")]: "^6.4.0",
+			[n("vite")]: "^8.4.6",
+		});
+	});
 
-		// cases for major version ("^")
-		await fetchPackageReferenceVersion(`${getRandomPackageName()}@1`).should.become("^1.3.5");
-		await fetchPackageReferenceVersion(`${getRandomPackageName()}@^1`).should.become("^1.3.5");
-		await fetchPackageReferenceVersion(`${getRandomPackageName()}@^1.1`).should.become("^1.3.5");
-		await fetchPackageReferenceVersion(`${getRandomPackageName()}@^1.1.1`).should.become("^1.3.5");
+	it("considers packages that are not in the list, but must support the version", async () => {
+		const n = returnRegistry({
+			eslint: { latest: "10.17.0", versions: { "9.39.5": {}, "10.17.0": {} } },
+			parser: { latest: "8.79.0", versions: { "8.79.0": { eslint: "^9.0.0" } } },
+		});
+		await fetchPackageReferences([n("eslint")], [n("parser")]).should.become({ [n("eslint")]: "^9.39.5" });
+	});
 
-		// cases for minor version ("~")
-		await fetchPackageReferenceVersion(`${getRandomPackageName()}@1.2`).should.become("~1.2.4");
-		await fetchPackageReferenceVersion(`${getRandomPackageName()}@~1.2`).should.become("~1.2.4");
-		await fetchPackageReferenceVersion(`${getRandomPackageName()}@~1.2.1`).should.become("~1.2.4");
+	it("considers the peerDependencies of the selected version instead of the latest one", async () => {
+		// The latest mui needs react 20, but components supports neither of them yet
+		const n = returnRegistry({
+			components: { latest: "10.8.7", versions: { "10.8.7": { mui: "^9.0.0", react: "^19.0.0" } } },
+			mui: { latest: "10.0.0", versions: { "9.6.0": { react: "^19.0.0" }, "10.0.0": { react: "^20.0.0" } } },
+			react: { latest: "20.0.0", versions: { "19.3.1": {}, "20.0.0": {} } },
+		});
+		await fetchPackageReferences([n("react"), n("mui"), n("components")]).should.become({
+			[n("components")]: "^10.8.7",
+			[n("mui")]: "^9.6.0",
+			[n("react")]: "^19.3.1",
+		});
+	});
 
-		// cases for exact version (no prefix)
-		await fetchPackageVersion(`${getRandomPackageName()}@1.2.4`).should.become("1.2.4");
+	it("limits the version with a version specifier", async () => {
+		const n = returnRegistry({
+			types: { latest: "26.1.0", versions: { "22.20.7": {}, "22.20.8": {}, "24.0.0": {}, "26.1.0": {} } },
+		});
+		await fetchPackageReferences([`${n("types")}@22`]).should.become({ [n("types")]: "^22.20.8" });
+	});
+
+	it("allows only patches of TypeScript and ignores pre-releases", async () => {
+		axiosMock.callsFake(({ url }: { url: string }) =>
+			Promise.resolve({
+				status: 200,
+				data: url.includes("parser")
+					? { version: "8.79.0", peerDependencies: { typescript: ">=4.8.4 <6.1.0" } }
+					: url.endsWith("/latest")
+						? { version: "7.1.2" }
+						: { versions: { "5.9.3": {}, "6.0.3": {}, "6.1.0-beta": {}, "7.1.2": {} } },
+			}),
+		);
+		await fetchPackageReferences(["typescript"], [`parser-${getRandomPackageName()}`]).should.become({
+			typescript: "~6.0.3",
+		});
+	});
+
+	it("throws an error with the reason if no version fits", async () => {
+		const n = returnRegistry({
+			react: { latest: "19.3.1", versions: { "18.3.1": {}, "19.3.1": {} } },
+			a: { latest: "1.0.0", versions: { "1.0.0": { react: "^18.0.0" } } },
+			b: { latest: "1.0.0", versions: { "1.0.0": { react: "^19.0.0" } } },
+		});
+		await fetchPackageReferences([n("react"), n("a"), n("b")]).should.be.rejectedWith(
+			`${n("react")} (^18.0.0 and ^19.0.0)`,
+		);
 	});
 });
 

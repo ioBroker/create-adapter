@@ -19,6 +19,9 @@ updates:
       # @types/node must match the minimum supported Node.js version
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # typescript-eslint does not support a new major version of TypeScript at once, the update would fail
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: "/src-admin"
@@ -33,6 +36,10 @@ updates:
     # Wait a week before updating to new versions, security updates are not delayed
     cooldown:
       default-days: 7
+    ignore:
+      # typescript-eslint does not support a new major version of TypeScript at once, the update would fail
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: "/"

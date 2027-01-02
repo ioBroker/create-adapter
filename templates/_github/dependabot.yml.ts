@@ -27,6 +27,11 @@ const templateFunction: TemplateFunction = answers => {
     assignees:
       - ${answers.authorGithub}`;
 
+	const useTypeScript =
+		answers.language === "TypeScript" ||
+		answers.language === "TypeScript (without build)" ||
+		!!answers.tools?.includes("type checking");
+
 	// Every npm project in the repository needs its own entry
 	const npmDirectories = ["/"];
 	if (getReactAdmin(answers).any) {
@@ -35,6 +40,23 @@ const templateFunction: TemplateFunction = answers => {
 	if (hasVisWidgets(answers)) {
 		npmDirectories.push("/src-widgets");
 	}
+	const getIgnoredUpdates = (directory: string): string => {
+		const ignored: string[] = [];
+		if (directory === "/") {
+			ignored.push(`
+      # @types/node must match the minimum supported Node.js version
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]`);
+		}
+		// The React projects always contain TypeScript
+		if (directory !== "/" || useTypeScript) {
+			ignored.push(`
+      # typescript-eslint does not support a new major version of TypeScript at once, the update would fail
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]`);
+		}
+		return ignored.length ? `\n    ignore:${ignored.join("")}` : "";
+	};
 	const npmEntries = npmDirectories
 		.map(
 			directory => `
@@ -43,15 +65,7 @@ const templateFunction: TemplateFunction = answers => {
     versioning-strategy: increase
     # Wait a week before updating to new versions, security updates are not delayed
     cooldown:
-      default-days: 7${
-			directory === "/"
-				? `
-    ignore:
-      # @types/node must match the minimum supported Node.js version
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]`
-				: ""
-		}
+      default-days: 7${getIgnoredUpdates(directory)}
 `,
 		)
 		.join("");

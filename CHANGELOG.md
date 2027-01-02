@@ -5,6 +5,13 @@
 	## __WORK IN PROGRESS__
 	(at the beginning of a new line)
 -->
+## __WORK IN PROGRESS__
+
+- (@GermanBluefox) New adapters get the newest versions of all packages that fit together: if the latest version of a package is not supported by the others yet (according to their `peerDependencies`), the newest supported one is used. Versions are no longer fixed in the templates, so TypeScript is now 6.0 instead of 5.9 and ESLint is 10 instead of 9 (custom ESLint configuration) · [Migration guide](docs/updates/20270102_typescript_6.md)
+- (@GermanBluefox) `tsconfig.json` and `tsconfig.build.json` set `rootDir`, which TypeScript 6 requires · [Migration guide](docs/updates/20270102_typescript_6.md)
+- (@GermanBluefox) Fix: adapters with "TypeScript (without build)" and a custom ESLint configuration install `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser`, without them `npm run lint` failed
+- (@GermanBluefox) Dependabot no longer tries to install a new major version of TypeScript, which fails as long as `typescript-eslint` does not support it · [Migration guide](docs/updates/20270102_typescript_6.md)
+
 ## 4.3.0 (2026-12-18)
 
 - (@GermanBluefox) Fix: the unit tests of the adapter run in CI. The script is called `test:unit` instead of `test:js`/`test:ts`, because `ioBroker/testing-action-adapter` runs only `test:unit` and skipped the tests before. The glob of the TypeScript tests is quoted, so the shell on Linux no longer skips `src/main.test.ts` when there are tests in subfolders (#1307) · [Migration guide](docs/updates/20261217_unit_tests_in_ci.md)

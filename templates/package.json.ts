@@ -2,7 +2,7 @@ import * as JSON5 from "json5";
 import { licenses } from "../src/lib/core/licenses";
 import { getDefaultAnswer } from "../src/lib/core/questions";
 import type { TemplateFunction } from "../src/lib/createAdapter";
-import { fetchPackageReferenceVersion, getPackageName } from "../src/lib/packageVersions";
+import { fetchPackageReferences } from "../src/lib/packageVersions";
 import { RECOMMENDED_NODE_VERSION_FALLBACK } from "../src/lib/constants";
 import { getReactAdmin } from "../src/lib/guiProjects";
 
@@ -16,10 +16,6 @@ function getPackageKeywords(keywords: string[]): string[] {
 }
 
 const templateFunction: TemplateFunction = async answers => {
-	// Limit package version downloads to 10 simultaneous connections
-	const pLimit = await import("p-limit");
-	const downloadLimiter = pLimit.default(10);
-
 	const isAdapter = answers.features.indexOf("adapter") > -1;
 	const isWidget = answers.features.indexOf("vis") > -1;
 	const useTypeScript = answers.language === "TypeScript";
@@ -37,13 +33,11 @@ const templateFunction: TemplateFunction = async answers => {
 
 	const minNodeVersion = answers.nodeVersion ?? RECOMMENDED_NODE_VERSION_FALLBACK;
 
-	const dependencyPromises = [...(isAdapter ? ["@iobroker/adapter-core"] : [])]
-		.sort()
-		.map(dep => async () => `"${dep}": "${await fetchPackageReferenceVersion(dep)}"`)
-		.map(task => downloadLimiter(task));
-	const dependencies = await Promise.all(dependencyPromises);
+	const dependencies = Object.entries(await fetchPackageReferences(isAdapter ? ["@iobroker/adapter-core"] : [])).map(
+		([name, version]) => `"${name}": "${version}"`,
+	);
 
-	const devDependencyPromises = [
+	const devDependencyNames = [
 		...[
 			// testing and translations are always required
 			"@iobroker/testing",
@@ -63,7 +57,15 @@ const templateFunction: TemplateFunction = async answers => {
 					`@types/node@${minNodeVersion}`,
 				]
 			: []),
-		...(useTypeChecking ? ["typescript@~5.9"] : []),
+		...(useTypeScript || useTSWithoutBuild
+			? [
+					// ts-node needs the JavaScript API of TypeScript, which version 7 does not have.
+					// Its peerDependencies do not tell this
+					"typescript@<7",
+				]
+			: useTypeChecking
+				? ["typescript"]
+				: []),
 		...(useTypeScript
 			? [
 					// enhance testing through TS tools
@@ -86,15 +88,9 @@ const templateFunction: TemplateFunction = async answers => {
 					"@iobroker/eslint-config",
 				]
 			: []),
-		...(useESLint && !useOfficialESLintConfig
-			? [
-					// Upgrade to ESLint 9 for custom configuration
-					"eslint@^9",
-					"@eslint/js@^9",
-				]
-			: []),
-		...(useESLint && !useOfficialESLintConfig && useTypeScript
-			? ["@typescript-eslint/eslint-plugin@^8", "@typescript-eslint/parser@^8"]
+		...(useESLint && !useOfficialESLintConfig ? ["eslint", "@eslint/js"] : []),
+		...(useESLint && !useOfficialESLintConfig && (useTypeScript || useTSWithoutBuild)
+			? ["@typescript-eslint/eslint-plugin", "@typescript-eslint/parser"]
 			: []),
 		...(useESLint && !useOfficialESLintConfig && usePrettier
 			? ["eslint-config-prettier", "eslint-plugin-prettier", "prettier"]
@@ -116,15 +112,16 @@ const templateFunction: TemplateFunction = async answers => {
 					"tsx",
 				]
 			: []),
-	]
-		.sort()
-		.map(dep => async () => `"${getPackageName(dep)}": "${await fetchPackageReferenceVersion(dep)}"`)
-		.map(task => downloadLimiter(task));
-	const devDependencies = await Promise.all(devDependencyPromises);
+	];
+	const devDependencies = Object.entries(
+		// @iobroker/eslint-config installs the parser. Without ESLint, TypeScript is limited too,
+		// so the linter can be added later
+		await fetchPackageReferences(devDependencyNames, useTypeChecking ? ["@typescript-eslint/parser"] : []),
+	).map(([name, version]) => `"${name}": "${version}"`);
 
 	// Add ioBroker types using npm alias to make IDE treat it like @types package
 	if (isAdapter && useTypeChecking) {
-		const iobrokerTypesVersion = await fetchPackageReferenceVersion("@iobroker/types");
+		const { "@iobroker/types": iobrokerTypesVersion } = await fetchPackageReferences(["@iobroker/types"]);
 		devDependencies.push(`"@types/iobroker": "npm:@iobroker/types@${iobrokerTypesVersion}"`);
 	}
 

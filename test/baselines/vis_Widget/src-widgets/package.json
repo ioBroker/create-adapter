@@ -6,7 +6,7 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@iobroker/gui-components": "^10.8.4",
+    "@iobroker/gui-components": "^10.8.7",
     "@iobroker/types-vis-2": "^2.21.0",
     "@module-federation/vite": "^1.26.3",
     "@mui/icons-material": "^9.6.0",

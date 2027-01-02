@@ -1,6 +1,6 @@
 import * as JSON5 from "json5";
 import type { TemplateFunction } from "../../src/lib/createAdapter";
-import { fetchPackageReferenceVersion, getPackageName } from "../../src/lib/packageVersions";
+import { fetchPackageReferences } from "../../src/lib/packageVersions";
 import { hasVisWidgets } from "../../src/lib/visWidgets";
 
 const templateFunction: TemplateFunction = async answers => {
@@ -10,19 +10,8 @@ const templateFunction: TemplateFunction = async answers => {
 
 	const useESLint = !!answers.tools?.includes("ESLint");
 
-	// Limit package version downloads to 10 simultaneous connections
-	const pLimit = await import("p-limit");
-	const downloadLimiter = pLimit.default(10);
-	const fetchVersions = (packages: string[]): Promise<string[]> =>
-		Promise.all(
-			packages
-				.sort()
-				.map(dep => async () => `"${getPackageName(dep)}": "${await fetchPackageReferenceVersion(dep)}"`)
-				.map(task => downloadLimiter(task)),
-		);
-
 	// The same packages as in https://github.com/ioBroker/ioBroker.vis-2-widgets-react-template
-	const dependencies = await fetchVersions([
+	const dependencies = [
 		// Peer dependencies of @mui/material, the build fails without them. vis-2 shares @emotion/react
 		"@emotion/react",
 		"@emotion/styled",
@@ -34,12 +23,16 @@ const templateFunction: TemplateFunction = async answers => {
 		"@vitejs/plugin-react",
 		"react",
 		"react-dom",
-		// typescript-eslint (used by @iobroker/eslint-config) supports TypeScript up to 6.0
-		"typescript@~6.0",
+		"typescript",
 		"vite",
 		"vite-plugin-commonjs",
-	]);
-	const devDependencies = useESLint ? await fetchVersions(["@iobroker/eslint-config"]) : [];
+	];
+	const devDependencies = useESLint ? ["@iobroker/eslint-config"] : [];
+
+	// typescript-eslint (used by @iobroker/eslint-config) limits the version of TypeScript
+	const versions = await fetchPackageReferences([...dependencies, ...devDependencies], ["@typescript-eslint/parser"]);
+	const getVersions = (packages: string[]): string =>
+		JSON.stringify(Object.fromEntries(packages.sort().map(name => [name, versions[name]])));
 
 	const scripts: Record<string, string> = {
 		// Starts a development server, which uses the vis-2 instance at http://localhost:8082
@@ -54,8 +47,8 @@ const templateFunction: TemplateFunction = async answers => {
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
-	"dependencies": {${dependencies.join(",")}},
-	${devDependencies.length ? `"devDependencies": {${devDependencies.join(",")}},` : ""}
+	"dependencies": ${getVersions(dependencies)},
+	${devDependencies.length ? `"devDependencies": ${getVersions(devDependencies)},` : ""}
 	"scripts": ${JSON.stringify(scripts)},
 }`;
 	return JSON.stringify(JSON5.parse(template), null, 2);
