@@ -564,7 +564,10 @@ describe("adapter creation =>", () => {
 				await expectSuccess(
 					"tabReact_adminReact_TS",
 					answers,
-					file => file.name.startsWith("admin/") || file.name.startsWith("src-admin/") || file.name === "tasks.ts",
+					file =>
+						file.name.startsWith("admin/") ||
+						file.name.startsWith("src-admin/") ||
+						file.name === "tasks.ts",
 				);
 			});
 
@@ -578,7 +581,10 @@ describe("adapter creation =>", () => {
 				await expectSuccess(
 					"tabReact_adminHtml_JS",
 					answers,
-					file => file.name.startsWith("admin/") || file.name.startsWith("src-admin/") || file.name === "tasks.ts",
+					file =>
+						file.name.startsWith("admin/") ||
+						file.name.startsWith("src-admin/") ||
+						file.name === "tasks.ts",
 				);
 			});
 
@@ -637,7 +643,11 @@ describe("adapter creation =>", () => {
 					devServer: "local",
 					devServerPort: 9004,
 				};
-				await expectSuccess("dev-server-local", answers, file => file.name === "README.md" || file.name === "package.json");
+				await expectSuccess(
+					"dev-server-local",
+					answers,
+					file => file.name === "README.md" || file.name === "package.json",
+				);
 			});
 
 			it("Start mode: schedule", async () => {
@@ -758,6 +768,22 @@ describe("adapter creation =>", () => {
 					scripts.should.not.have.property("test:js");
 					scripts.should.not.have.property("test:ts");
 					scripts.test.should.equal("npm run test:unit && npm run test:package", language);
+				}
+			});
+		});
+
+		describe("Workflow status badge", () => {
+			it("uses the new workflow badge URL with the configured default branch", async () => {
+				for (const defaultBranch of ["main", "master"] as const) {
+					const files = await createAdapter({ ...baseAnswers, defaultBranch });
+					const readme = files.find(f => f.name === "README.md");
+					if (!readme) {
+						throw new Error(`README.md not found for defaultBranch=${defaultBranch}`);
+					}
+					const content = readme.content.toString();
+					content.should.include(
+						`https://github.com/AlCalzone/ioBroker.test-adapter/actions/workflows/test-and-release.yml/badge.svg?branch=${defaultBranch}`,
+					);
 				}
 			});
 		});
