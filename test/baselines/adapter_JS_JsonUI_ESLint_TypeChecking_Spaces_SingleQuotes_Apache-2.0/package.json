@@ -24,17 +24,17 @@
     "node": ">= 22"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.5.0"
+    "@iobroker/adapter-core": "^4.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/testing": "^6.3.6",
     "@tsconfig/node22": "^22.0.8",
-    "@types/iobroker": "npm:@iobroker/types@^8.0.4",
+    "@types/iobroker": "npm:@iobroker/types@^8.0.5",
     "@types/node": "^22.20.8",
-    "eslint": "^9.39.5",
-    "typescript": "~5.9.3"
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3"
   },
   "main": "main.js",
   "files": [

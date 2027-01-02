@@ -28,7 +28,7 @@
     "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/build-tools": "^4.0.0",
     "@iobroker/testing": "^6.3.6",
-    "tsx": "^4.23.16"
+    "tsx": "^4.23.18"
   },
   "main": "widgets/test-widget/customWidgets.js",
   "files": [
