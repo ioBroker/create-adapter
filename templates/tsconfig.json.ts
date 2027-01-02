@@ -74,6 +74,8 @@ export = (answers => {
 				? `
 		"noEmitOnError": true,
 		"outDir": "./build/",
+		// TypeScript 6 needs the source folder if there is an output folder, also when ts-node runs the tests
+		"rootDir": "./",
 		"removeComments": false,`
 				: ""
 		}
