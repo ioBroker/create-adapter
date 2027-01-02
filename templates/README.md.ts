@@ -89,7 +89,7 @@ export = (answers => {
 
 [![NPM](https://nodei.co/npm/iobroker.${adapterNameLowerCase}.png?downloads=true)](https://nodei.co/npm/iobroker.${adapterNameLowerCase}/)
 
-**Tests:** ![Test and Release](https://github.com/${answers.authorGithub}/ioBroker.${adapterNameLowerCase}/workflows/Test%20and%20Release/badge.svg)
+**Tests:** ![Test and Release](https://github.com/${answers.authorGithub}/ioBroker.${adapterNameLowerCase}/actions/workflows/test-and-release.yml/badge.svg?branch=${defaultBranch})
 
 ## ${answers.adapterName} adapter for ioBroker
 
